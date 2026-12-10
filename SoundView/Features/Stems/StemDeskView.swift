@@ -35,6 +35,8 @@ struct StemDeskView: View {
             }
         }
         .background(Color.sv.canvas)
+        // A container keeps the children's own identifiers (see StemView).
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier(A11yID.Stem.desk)
         .sheet(item: $exportRequest) { request in
             StemExportSheet(
@@ -71,6 +73,7 @@ struct StemDeskView: View {
                 VStack(spacing: 0) {
                     // Ruler sits over the wave column only.
                     SVTimeRuler(visible: visible)
+                        .svPlaybackPosition(position: playhead, duration: player.mediaDuration, onStep: player.step)
                         .padding(.leading, SVSpacing.deskHeaderColumn)
 
                     laneColumn(song: song, player: player, visible: visible, playhead: playhead)
@@ -93,6 +96,9 @@ struct StemDeskView: View {
 
             transport(player)
         }
+        // Two-finger double-tap plays / pauses from anywhere, so VoiceOver users
+        // can silence the mix before listening to speech (docs/ACCESSIBILITY.md).
+        .accessibilityAction(.magicTap) { player.togglePlay() }
     }
 
     private func laneColumn(
@@ -196,9 +202,9 @@ struct StemDeskView: View {
             }
             SVTransportBar(
                 isPlaying: player.isPlaying,
-                onSkipBack: { player.skip(by: -15) },
+                onSkipBack: { player.skip(by: -StemPlayerModel.skipInterval) },
                 onTogglePlay: { player.togglePlay() },
-                onSkipForward: { player.skip(by: 15) }
+                onSkipForward: { player.skip(by: StemPlayerModel.skipInterval) }
             )
         }
         .frame(maxWidth: .infinity)

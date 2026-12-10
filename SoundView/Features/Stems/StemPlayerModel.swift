@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 /// Per-lane mix state shown in Stem View / Stem Desk.
 struct StemLaneState: Identifiable, Equatable, Sendable {
@@ -39,6 +40,11 @@ final class StemPlayerModel {
     private(set) var pannedStart: TimeInterval = 0
 
     static let defaultWindow: TimeInterval = 12
+    /// The transport's skip buttons and ⌘← / ⌘→ move this far.
+    static let skipInterval: TimeInterval = 15
+    /// One VoiceOver swipe (or arrow key) on the timeline moves this far: fine
+    /// enough to find a phrase, coarse enough to cross a song in a minute.
+    static let accessibilityStep: TimeInterval = 5
     static let zoomRange: ClosedRange<TimeInterval> = 2...120
 
     private var mixer: (any StemMixing)?
@@ -117,6 +123,15 @@ final class StemPlayerModel {
 
     func skip(by delta: TimeInterval) {
         seek(to: clock.time(at: Date()) + delta)
+    }
+
+    /// One step of the adjustable timeline (VoiceOver swipe or arrow key).
+    func step(_ direction: AccessibilityAdjustmentDirection) {
+        switch direction {
+        case .increment: skip(by: Self.accessibilityStep)
+        case .decrement: skip(by: -Self.accessibilityStep)
+        @unknown default: break
+        }
     }
 
     func seek(to time: TimeInterval) {

@@ -36,6 +36,8 @@ enum A11yID {
         static let screen = "stem.screen"
         static let desk = "stem.desk"
         static let export = "stem.export"
+        /// The adjustable playback-position element (seek by swiping up/down).
+        static let timeline = "stem.timeline"
         static func lane(_ id: String) -> String { "stem.lane.\(id)" }
         static func laneExport(_ id: String) -> String { "stem.laneExport.\(id)" }
         static func laneWave(_ id: String) -> String { "stem.laneWave.\(id)" }

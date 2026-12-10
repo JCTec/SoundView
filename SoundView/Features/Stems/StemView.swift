@@ -25,6 +25,7 @@ struct StemView: View {
                 VStack(spacing: 0) {
                     header(playhead: playhead)
                     SVTimeRuler(visible: visible)
+                        .svPlaybackPosition(position: playhead, duration: player.mediaDuration, onStep: player.step)
                         .padding(.horizontal, SVSpacing.md)
 
                     ScrollView {
@@ -70,14 +71,19 @@ struct StemView: View {
         #endif
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button {
+                Button("Export", systemImage: "square.and.arrow.up") {
                     requestExport()
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
                 }
+                .labelStyle(.iconOnly)
                 .accessibilityIdentifier(A11yID.Stem.export)
             }
         }
+        // Two-finger double-tap plays / pauses from anywhere, so VoiceOver users
+        // can silence the mix before listening to speech (docs/ACCESSIBILITY.md).
+        .accessibilityAction(.magicTap) { player.togglePlay() }
+        // A container keeps the children's own identifiers (the timeline's,
+        // the header's); without it this identifier is pushed down onto them.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier(A11yID.Stem.screen)
         .sheet(item: $exportRequest) { request in
             StemExportSheet(title: song.title, stems: request.stems, initialSelection: request.selection)
@@ -117,9 +123,9 @@ struct StemView: View {
     private var footer: some View {
         SVTransportBar(
             isPlaying: player.isPlaying,
-            onSkipBack: { player.skip(by: -15) },
+            onSkipBack: { player.skip(by: -StemPlayerModel.skipInterval) },
             onTogglePlay: { player.togglePlay() },
-            onSkipForward: { player.skip(by: 15) }
+            onSkipForward: { player.skip(by: StemPlayerModel.skipInterval) }
         )
         .padding(.vertical, SVSpacing.md)
         .frame(maxWidth: .infinity)

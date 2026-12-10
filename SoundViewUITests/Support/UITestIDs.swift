@@ -16,6 +16,7 @@ enum UITestIDs {
         static let screen = "stem.screen"
         static let desk = "stem.desk"
         static let export = "stem.export"
+        static let timeline = "stem.timeline"
         static let exportSheet = "stem.exportSheet"
         static let exportRun = "stem.exportRun"
         static let exportShare = "stem.exportShare"
@@ -47,6 +48,12 @@ enum UITestIDs {
         static let picker = "quality.picker"
         /// `raw` is `SeparationQuality.rawValue` (e.g. "standard", "highQuality").
         static func option(_ raw: String) -> String { "quality.\(raw)" }
+    }
+
+    enum Transport {
+        static let playPause = "transport.playPause"
+        static let skipBack = "transport.skipBack"
+        static let skipForward = "transport.skipForward"
     }
 
     enum Root {

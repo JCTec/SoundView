@@ -60,6 +60,46 @@ struct StemViewRobot {
         return self
     }
 
+    // MARK: - Timeline
+
+    /// The single adjustable playback-position element above the lanes.
+    var timeline: XCUIElement {
+        app.descendants(matching: .any)[UITestIDs.Stem.timeline].firstMatch
+    }
+
+    var timelineValue: String {
+        timeline.value as? String ?? ""
+    }
+
+    @discardableResult
+    func assertTimelineLabel(_ label: String) -> Self {
+        XCTAssertTrue(timeline.waitForExistence(timeout: 5), "Timeline element missing")
+        XCTAssertEqual(timeline.label, label)
+        return self
+    }
+
+    /// XCUITest can't send an accessibility increment on iOS, so drive the
+    /// position with the transport; `StemPlayerModelTests` covers the steps.
+    @discardableResult
+    func tapSkipForward() -> Self {
+        let button = app.buttons[UITestIDs.Transport.skipForward]
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "Skip forward button missing")
+        button.tap()
+        return self
+    }
+
+    @discardableResult
+    func assertTimelineValue(hasPrefix prefix: String, timeout: TimeInterval = 5) -> Self {
+        XCTAssertTrue(timeline.waitForExistence(timeout: timeout), "Timeline element missing")
+        let predicate = NSPredicate(format: "value BEGINSWITH %@", prefix)
+        let matched = XCTNSPredicateExpectation(predicate: predicate, object: timeline)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [matched], timeout: timeout), .completed,
+            "Timeline value \"\(timelineValue)\" doesn't start with \"\(prefix)\""
+        )
+        return self
+    }
+
     // MARK: - Lanes
 
     /// The lane's waveform, a single VoiceOver element whose value reads
