@@ -1,7 +1,8 @@
 import XCTest
 
-/// Captures key UI states for design review (run on simulator only).
-/// Writes PNGs under `/tmp/soundview-shots/` (copied into `docs/screenshots` after).
+/// Captures key UI states for design review. Writes PNGs under
+/// `/tmp/soundview-shots/`; copy the numbered ones into `docs/screenshots/`
+/// (see its README). Each test skips on destinations it doesn't target.
 @MainActor
 final class ScreenshotReviewTests: XCTestCase {
     private let outputDir = URL(fileURLWithPath: "/tmp/soundview-shots", isDirectory: true)
@@ -11,7 +12,13 @@ final class ScreenshotReviewTests: XCTestCase {
         try FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
     }
 
+    /// iPhone: library, stem view, separation, recorder.
     func testCaptureCompactReviewScreens() throws {
+        #if os(iOS)
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Run on an iPhone simulator")
+        #else
+        throw XCTSkip("Run on an iPhone simulator")
+        #endif
         let app = XCUIApplication()
         app.launchArguments += ["-previewLibrary"]
         app.launch()
@@ -29,7 +36,7 @@ final class ScreenshotReviewTests: XCTestCase {
         XCTAssertTrue(
             app.descendants(matching: .any)[A11yMirror.Stem.screen].waitForExistence(timeout: 8)
         )
-        RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+        waitForLoadedWaveform(in: app)
         saveScreenshot(named: "04-iphone-stem-view")
 
         // Back to library
@@ -63,30 +70,87 @@ final class ScreenshotReviewTests: XCTestCase {
         saveScreenshot(named: "06-iphone-recorder")
     }
 
+    /// iPad stem desk: library sidebar + every lane of the separated sample.
     func testCaptureDeskReviewScreens() throws {
+        #if os(iOS)
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Run on an iPad simulator")
+        #endif
+        let app = launchPreviewLibrary()
+        let desk = app.descendants(matching: .any)[A11yMirror.Root.splitDesk]
+        XCTAssertTrue(desk.waitForExistence(timeout: 12), "Split desk should appear on iPad")
+
+        openMidnightAndWaitForLanes(in: app)
+        saveScreenshot(named: "07-ipad-desk-stems")
+    }
+
+    /// The same desk in a Mac window (native macOS destination).
+    func testCaptureMacWindow() throws {
+        #if !os(macOS)
+        throw XCTSkip("Run on the macOS destination")
+        #else
+        let app = launchPreviewLibrary()
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 12), "Main window should appear")
+        openMidnightAndWaitForLanes(in: app)
+        saveScreenshot(named: "08-mac-window", of: window)
+        #endif
+    }
+
+    /// Design-system catalog at the largest Dynamic Type size (AX5), one shot
+    /// per screenful. For review only: written to the output dir, not to docs.
+    func testCaptureCatalogAtLargestDynamicType() throws {
+        #if os(macOS)
+        throw XCTSkip("Dynamic Type sizes are an iOS setting")
+        #else
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-designCatalog",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+        ]
+        app.launch()
+        let catalog = app.descendants(matching: .any)[A11yMirror.Root.designCatalog]
+        XCTAssertTrue(catalog.waitForExistence(timeout: 12), "Catalog should appear")
+        for page in 1...6 {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+            saveScreenshot(named: "catalog-ax5-\(page)")
+            // Drag along the left margin so the gesture never lands on a slider.
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.8))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.25))
+            from.press(forDuration: 0.05, thenDragTo: to)
+        }
+        #endif
+    }
+
+    // MARK: - Helpers
+
+    private func launchPreviewLibrary() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-previewLibrary"]
         app.launch()
-
-        // On regular width (iPad) we should see the split desk root.
-        let desk = app.descendants(matching: .any)[A11yMirror.Root.splitDesk]
-        let compact = app.descendants(matching: .any)[A11yMirror.Root.compactStack]
-        let appeared = desk.waitForExistence(timeout: 8) || compact.waitForExistence(timeout: 2)
-        XCTAssertTrue(appeared, "Root should appear")
-        RunLoop.current.run(until: Date().addingTimeInterval(0.8))
-        saveScreenshot(named: "07-ipad-desk")
-
-        // Select separated song if sidebar shows it (firstMatch — split may duplicate IDs).
-        let midnight = app.descendants(matching: .any)[A11yMirror.Library.row("midnight")].firstMatch
-        if midnight.waitForExistence(timeout: 4) {
-            midnight.tap()
-            RunLoop.current.run(until: Date().addingTimeInterval(1.0))
-            saveScreenshot(named: "08-ipad-desk-stems")
-        }
+        return app
     }
 
-    private func saveScreenshot(named name: String) {
-        let shot = XCUIScreen.main.screenshot()
+    /// Select the separated sample in the sidebar and wait until a lane's
+    /// waveform is on screen, so the shot never catches an empty detail pane.
+    private func openMidnightAndWaitForLanes(in app: XCUIApplication) {
+        let midnight = app.descendants(matching: .any)[A11yMirror.Library.row("midnight")].firstMatch
+        XCTAssertTrue(midnight.waitForExistence(timeout: 8), "Midnight row should exist")
+        midnight.tap()
+        waitForLoadedWaveform(in: app)
+    }
+
+    /// A lane's VoiceOver value says "waveform loading" until its peaks land.
+    private func waitForLoadedWaveform(in app: XCUIApplication) {
+        let lane = app.descendants(matching: .any)[A11yMirror.Stem.laneWave("v")].firstMatch
+        XCTAssertTrue(lane.waitForExistence(timeout: 8), "Vocals lane should appear")
+        let loaded = NSPredicate(format: "NOT (value CONTAINS 'loading')")
+        let wait = XCTNSPredicateExpectation(predicate: loaded, object: lane)
+        XCTAssertEqual(XCTWaiter().wait(for: [wait], timeout: 30), .completed, "Waveform never loaded")
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    }
+
+    private func saveScreenshot(named name: String, of element: XCUIElement? = nil) {
+        let shot = element?.screenshot() ?? XCUIScreen.main.screenshot()
         let url = outputDir.appendingPathComponent("\(name).png")
         do {
             try shot.pngRepresentation.write(to: url)
@@ -105,6 +169,7 @@ private enum A11yMirror {
     enum Root {
         static let compactStack = "root.compactStack"
         static let splitDesk = "root.splitDesk"
+        static let designCatalog = "root.designCatalog"
     }
 
     enum Library {
@@ -119,6 +184,7 @@ private enum A11yMirror {
 
     enum Stem {
         static let screen = "stem.screen"
+        static func laneWave(_ id: String) -> String { "stem.laneWave.\(id)" }
     }
 
     enum Recorder {
