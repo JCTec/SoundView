@@ -14,7 +14,7 @@ struct StemViewRobot {
     }
 
     var exportSheet: XCUIElement {
-        app.otherElements[UITestIDs.Stem.exportSheet]
+        app.descendants(matching: .any)[UITestIDs.Stem.exportSheet].firstMatch
     }
 
     @discardableResult

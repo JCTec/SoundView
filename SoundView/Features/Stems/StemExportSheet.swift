@@ -49,6 +49,9 @@ struct StemExportSheet: View {
         .padding(.top, SVSpacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.sv.canvas)
+        // A container keeps the options' own identifiers; without it this
+        // identifier is pushed down onto every child and the sheet itself has none.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier(A11yID.Stem.exportSheet)
     }
 
