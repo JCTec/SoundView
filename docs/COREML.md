@@ -1,8 +1,8 @@
 # On-Device Separation — Meta Demucs → Core ML
 
 SoundView separates stems with Meta AI Research's **official Demucs**
-(`htdemucs_ft`), converted to Core ML and bundled so inference runs 100% on-device,
-offline, with no Python and no network. This doc is the record of *how* the
+(`htdemucs_ft`), converted to Core ML and bundled so inference runs on device,
+with no Python at runtime and nothing sent to any server of ours. This doc is the record of *how* the
 conversion works — the interesting engineering is getting a complex-valued,
 transformer-based PyTorch model through coremltools intact.
 

@@ -2,7 +2,7 @@
 
 > **Owner decision (recorded 2026-07-21):** bundle Meta's official Demucs
 > (`htdemucs_ft`, four fine-tuned models → Core ML) as the **only** separation
-> engine. Fully offline, on-device. Spleeter and BS-RoFormer removed.
+> engine, running on device. Spleeter and BS-RoFormer removed.
 > Execution: [`development/MISSION.md`](development/MISSION.md) · plan: [`development/plan.md`](development/plan.md) · conversion: [`COREML.md`](COREML.md).
 
 Goal: an open-source build with best-in-class on-device separation.
@@ -39,7 +39,9 @@ Store. A commercial release would require swapping in a permissively-licensed en
 - [x] Engine wired as the single studio engine; Spleeter/BS-RoFormer removed
 - [x] Conversion parity gate + Swift E2E green
 - [x] About credits: Demucs (Meta), MIT code + CC-BY-NC weights, Défossez paper
-- [x] Privacy: "audio never leaves this device"
+- [x] Privacy (About): separation, mixing and export run on device; nothing is sent
+  to any server of ours; the library lives in the user's own iCloud Drive when iCloud
+  is on, otherwise locally
 - [ ] App icon artwork (owner)
 - [ ] Screenshots
 - [ ] On-device run on a real iPhone (measure runtime + peak RAM)

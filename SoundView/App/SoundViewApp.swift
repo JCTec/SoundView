@@ -53,7 +53,7 @@ struct MenuCommands: Commands {
 }
 
 /// macOS Settings hosts the credits + privacy surface (the Demucs attribution
-/// and the "audio never leaves this device" promise live in `AboutView`).
+/// and the privacy statement live in `AboutView`).
 struct SettingsPlaceholderView: View {
     @Bindable var environment: AppEnvironment
 

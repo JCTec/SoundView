@@ -8,7 +8,7 @@ else — CI, CodeQL, label sync, the release pipeline — is automated in
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci.yml` | push to `main`, PRs | Build · SwiftLint · unit/integration tests (Xcode `latest-stable`) |
+| `ci.yml` | push to `main`, PRs | `ios`: SwiftLint · unit + Robot UI tests on an iPhone simulator. `macos`: native Mac build + unit tests (Xcode `latest-stable`) |
 | `codeql.yml` | push/PR to `main`, weekly | CodeQL security analysis (Swift) |
 | `labels-sync.yml` | changes to `.github/labels.yml` | Applies label definitions to the repo |
 | `release-models.yml` | manual | Publishes the Core ML model weights as a Release asset |
@@ -20,7 +20,7 @@ else — CI, CodeQL, label sync, the release pipeline — is automated in
 - [ ] **Workflow permissions**: "Read and write" (needed by `release.yml` and
       `labels-sync.yml`) — Settings → Actions → General → Workflow permissions.
 - [ ] Confirm **`main` is the default branch**.
-- [ ] (Optional) Branch protection on `main`: require the **CI** and **CodeQL**
+- [ ] (Optional) Branch protection on `main`: require the **CI** (`ios` and `macos` jobs) and **CodeQL**
       checks to pass before merge.
 - [ ] **Enable code scanning** so CodeQL results appear in the Security tab —
       Settings → Code security → Code scanning. Free once the repo is **public**;
