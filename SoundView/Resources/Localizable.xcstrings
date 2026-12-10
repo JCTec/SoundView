@@ -4,6 +4,46 @@
     "%@": {
       "shouldTranslate": false
     },
+    "%@ of %@": {
+      "comment": "VoiceOver value for the playback position: elapsed time, then song length",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ of %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sur %@"
+          }
+        }
+      }
+    },
+    "%@ volume": {
+      "comment": "VoiceOver label for a stem's volume slider",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumen: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume : %@"
+          }
+        }
+      }
+    },
     "%lld days ago": {
       "localizations": {
         "en": {
@@ -454,6 +494,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "comment": "Confirm deleting a song from the library",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar «%@»?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %@ » ?"
           }
         }
       }
@@ -933,18 +990,36 @@
         }
       }
     },
-    "New Window": {
+    "Mute %@": {
+      "comment": "VoiceOver label: mute button for a stem",
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nueva ventana"
+            "value": "Silenciar: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouvelle fenêtre"
+            "value": "Muet : %@"
+          }
+        }
+      }
+    },
+    "Muted": {
+      "comment": "Lane badge: this stem is muted",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silenciada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muette"
           }
         }
       }
@@ -1194,6 +1269,23 @@
         }
       }
     },
+    "Playback position": {
+      "comment": "VoiceOver label for the adjustable timeline",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición de reproducción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position de lecture"
+          }
+        }
+      }
+    },
     "Playhead": {
       "localizations": {
         "es": {
@@ -1360,22 +1452,6 @@
         }
       }
     },
-    "SOLO": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOLO"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SOLO"
-          }
-        }
-      }
-    },
     "Select a song from the library.": {
       "localizations": {
         "es": {
@@ -1404,6 +1480,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Séparer"
+          }
+        }
+      }
+    },
+    "Separating into %lld stems.": {
+      "comment": "VoiceOver announcement when stem separation starts",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separando en %lld pistas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séparation en %lld pistes."
           }
         }
       }
@@ -1441,6 +1534,40 @@
         }
       }
     },
+    "Separation failed. %@": {
+      "comment": "VoiceOver announcement when separation fails; the argument is the reason",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La separación falló. %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La séparation a échoué. %@"
+          }
+        }
+      }
+    },
+    "Separation finished. %lld stems ready.": {
+      "comment": "VoiceOver announcement when stem separation completes",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separación terminada. %lld pistas listas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séparation terminée. %lld pistes prêtes."
+          }
+        }
+      }
+    },
     "Separation is powered by Demucs, © Meta Platforms, Inc. and affiliates (github.com/facebookresearch/demucs). The Demucs source code is released under the MIT License.\n\nThe bundled htdemucs_ft model weights are released by Meta for research and personal use under CC-BY-NC 4.0. SoundView is a free, open-source, non-commercial project and bundles them on that basis. Separation runs on this device; no audio is sent to any server of ours.\n\nPaper: Alexandre Défossez, “Hybrid Transformers for Music Source Separation,” ISMIR 2023 (arXiv:2211.08553). Please cite it if you build on this work.": {
       "comment": "About screen: Demucs credits and license notice",
       "localizations": {
@@ -1470,6 +1597,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modèle de séparation"
+          }
+        }
+      }
+    },
+    "Separation progress": {
+      "comment": "VoiceOver label for the separation progress bar",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progreso de la separación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progression de la séparation"
           }
         }
       }
@@ -1539,6 +1683,7 @@
       }
     },
     "Solo": {
+      "comment": "Lane badge: this stem is soloed",
       "localizations": {
         "es": {
           "stringUnit": {
@@ -1550,6 +1695,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solo"
+          }
+        }
+      }
+    },
+    "Solo %@": {
+      "comment": "VoiceOver label: solo button for a stem",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo : %@"
           }
         }
       }
@@ -1696,6 +1858,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Séparation studio · sur cet appareil"
+          }
+        }
+      }
+    },
+    "Swipe up or down to move through the song.": {
+      "comment": "VoiceOver hint for the adjustable timeline",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza hacia arriba o hacia abajo para moverte por la canción."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balayez vers le haut ou le bas pour parcourir le morceau."
           }
         }
       }
