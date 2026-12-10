@@ -1,17 +1,18 @@
-import XCTest
 @testable import SoundView
+import Testing
 
-final class OverlapAddTests: XCTestCase {
-    func testHannWindowIsZeroAtEndsAndPositiveInMiddle() {
+struct OverlapAddTests {
+    @Test func hannWindowIsZeroAtEndsAndPositiveInMiddle() throws {
         let window = OverlapAdd.hannWindow(length: 8)
-        XCTAssertEqual(window.count, 8)
-        XCTAssertEqual(window.first!, 0, accuracy: 0.001)
-        XCTAssertGreaterThan(window[window.count / 2], 0.9)
+        #expect(window.count == 8)
+        let first = try #require(window.first)
+        #expect(abs(first) <= 0.001)
+        #expect(window[window.count / 2] > 0.9)
     }
 
-    func testNormalizeDividesByWeights() {
+    @Test func normalizeDividesByWeights() {
         let normalized = OverlapAdd.normalize(output: [2, 4], weights: [2, 2])
-        XCTAssertEqual(normalized[0], 1, accuracy: 0.0001)
-        XCTAssertEqual(normalized[1], 2, accuracy: 0.0001)
+        #expect(abs(normalized[0] - 1) <= 0.0001)
+        #expect(abs(normalized[1] - 2) <= 0.0001)
     }
 }

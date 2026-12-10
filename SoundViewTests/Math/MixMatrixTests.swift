@@ -1,26 +1,26 @@
-import XCTest
 @testable import SoundView
+import Testing
 
-final class MixMatrixTests: XCTestCase {
-    func testMuteSilencesWhenNoSolo() {
+struct MixMatrixTests {
+    @Test func muteSilencesWhenNoSolo() {
         let lanes = [
             MixMatrix.Lane(volume: 1, isMuted: true, isSoloed: false),
             MixMatrix.Lane(volume: 0.5, isMuted: false, isSoloed: false)
         ]
         let gains = MixMatrix.effectiveGains(lanes: lanes)
-        XCTAssertEqual(gains[0], 0)
-        XCTAssertEqual(gains[1], 0.5, accuracy: 0.0001)
+        #expect(gains[0] == 0)
+        #expect(abs(gains[1] - 0.5) <= 0.0001)
     }
 
-    func testSoloOverridesOthers() {
+    @Test func soloOverridesOthers() {
         let lanes = [
             MixMatrix.Lane(volume: 1, isMuted: false, isSoloed: true),
             MixMatrix.Lane(volume: 1, isMuted: false, isSoloed: false),
             MixMatrix.Lane(volume: 1, isMuted: true, isSoloed: true)
         ]
         let gains = MixMatrix.effectiveGains(lanes: lanes)
-        XCTAssertEqual(gains[0], 1)
-        XCTAssertEqual(gains[1], 0)
-        XCTAssertEqual(gains[2], 1)
+        #expect(gains[0] == 1)
+        #expect(gains[1] == 0)
+        #expect(gains[2] == 1)
     }
 }
