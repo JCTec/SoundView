@@ -98,7 +98,12 @@ struct StemDeskView: View {
         }
         // Two-finger double-tap plays / pauses from anywhere, so VoiceOver users
         // can silence the mix before listening to speech (docs/ACCESSIBILITY.md).
+        #if os(iOS)
         .accessibilityAction(.magicTap) { player.togglePlay() }
+        #endif
+        // The Mac menu bar (MenuCommands) drives this player and export sheet.
+        .focusedSceneValue(\.stemPlayer, player)
+        .focusedSceneValue(\.stemExport, StemExportAction { requestExport(song: song) })
     }
 
     private func laneColumn(

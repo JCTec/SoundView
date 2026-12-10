@@ -41,13 +41,26 @@ struct SVVolumeSlider: View {
             )
         }
         .frame(height: SVSpacing.minHit)
+        // Full Keyboard Access / Mac Tab focus: arrows nudge like a VoiceOver swipe.
+        .focusable()
+        .onKeyPress(keys: [.rightArrow, .upArrow]) { _ in
+            step(.increment)
+            return .handled
+        }
+        .onKeyPress(keys: [.leftArrow, .downArrow]) { _ in
+            step(.decrement)
+            return .handled
+        }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityValue(Text(Double(volume), format: .percent.precision(.fractionLength(0))))
-        .accessibilityAdjustableAction { direction in
-            let step: Float = 0.05
-            volume = min(max(volume + (direction == .increment ? step : -step), 0), 1)
-        }
+        .accessibilityAdjustableAction(step)
+    }
+
+    /// One nudge (VoiceOver swipe or arrow key): 5 % of full scale.
+    private func step(_ direction: AccessibilityAdjustmentDirection) {
+        let step: Float = 0.05
+        volume = min(max(volume + (direction == .increment ? step : -step), 0), 1)
     }
 }
 

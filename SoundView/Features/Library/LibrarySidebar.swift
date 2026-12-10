@@ -10,6 +10,9 @@ struct LibrarySidebar: View {
     @State private var showRecorderSlideOver = false
     @State private var showImporter = false
     @State private var stemMode: StemMode = .default
+    /// Song awaiting confirmation after the Delete key (a stray keypress
+    /// shouldn't delete a song outright).
+    @State private var pendingDelete: SongPackage?
 
     init(
         selectedSongID: Binding<String?>,
@@ -39,15 +42,14 @@ struct LibrarySidebar: View {
                         .accessibilityIdentifier(A11yID.Library.row(song.id))
                         .contextMenu {
                             Button(role: .destructive) {
-                                Task {
-                                    await viewModel.deleteSong(id: song.id)
-                                    if selectedSongID == song.id {
-                                        selectedSongID = viewModel.songs.first?.id
-                                    }
-                                }
+                                delete(songID: song.id)
                             } label: {
                                 Label("Delete", systemImage: "trash")
                             }
+                        }
+                        // Reachable without a context menu (VoiceOver Actions rotor).
+                        .accessibilityAction(named: Text("Delete")) {
+                            delete(songID: song.id)
                         }
                 }
             }
@@ -65,6 +67,19 @@ struct LibrarySidebar: View {
                 }
             }
         }
+        #if os(macOS)
+        // Keyboard: select a song, press Delete (Edit ▸ Delete).
+        .onDeleteCommand {
+            pendingDelete = viewModel.songs.first { $0.id == selectedSongID }
+        }
+        .confirmationDialog(
+            Text("Delete “\(pendingDelete?.title ?? "")”?", comment: "Confirm deleting a song from the library"),
+            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+            presenting: pendingDelete
+        ) { song in
+            Button("Delete", role: .destructive) { delete(songID: song.id) }
+        }
+        #endif
         .navigationTitle("Library")
         .accessibilityIdentifier(A11yID.Library.sidebar)
         .safeAreaInset(edge: .bottom) {
@@ -126,6 +141,15 @@ struct LibrarySidebar: View {
                 .frame(minWidth: 400, minHeight: 480)
         }
         #endif
+    }
+
+    private func delete(songID: String) {
+        Task {
+            await viewModel.deleteSong(id: songID)
+            if selectedSongID == songID {
+                selectedSongID = viewModel.songs.first?.id
+            }
+        }
     }
 
     private var openSong: SongPackage? {
