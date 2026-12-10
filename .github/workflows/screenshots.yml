@@ -1,0 +1,81 @@
+name: Marketing screenshots
+
+# SoundView isn't distributed on the App Store (CC-BY-NC weights); these are
+# marketing images only. No secrets are used. See docs/SCREENSHOTS.md.
+
+# Deliberately not run on every pull request: capturing four screens across
+# three simulators takes far longer than the test suite. Trigger it by hand
+# from the Actions tab, or let a release tag do it.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Capture and render
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Set up Ruby and install gems
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+
+      # The marketing devices are pinned for exact pixel sizes, so surface what
+      # the runner's Xcode actually offers before `prepare_simulators` runs.
+      - name: Show available simulator device types
+        run: xcrun simctl list devicetypes available
+
+      # The project is generated (XcodeGen); the lane runs `xcodegen generate`.
+      # No models needed: captures use the in-memory preview library.
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Capture screenshots and render marketing assets
+        run: bundle exec fastlane screenshots
+
+      - name: Upload marketing assets (App Store image sizes)
+        uses: actions/upload-artifact@v4
+        with:
+          name: marketing-assets
+          path: AppStoreAssets
+          retention-days: 30
+
+      - name: Upload Instagram posts
+        uses: actions/upload-artifact@v4
+        with:
+          name: instagram-posts
+          path: InstagramAssets
+          retention-days: 30
+
+      - name: Upload README artwork
+        uses: actions/upload-artifact@v4
+        with:
+          name: readme-artwork
+          path: docs/assets
+          retention-days: 30
+
+      # Runs unconditionally on purpose: when a capture fails, the partial
+      # output is the most useful debugging artifact there is.
+      - name: Upload raw captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-captures
+          path: fastlane/screenshots
+          retention-days: 14
+          if-no-files-found: warn
