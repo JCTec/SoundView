@@ -3,8 +3,13 @@ import SwiftUI
 /// Semantic color tokens — Pine / Fern / Amber / Signal.
 /// Features must use `Color.sv.*`, never raw hex.
 enum SVPalette {
-    static let pine950 = Color(hex: 0x0B_10_0C)
-    static let pine900 = Color(hex: 0x15_1C_16)
+    /// Raw values for the backgrounds, so `ContrastMath` tests can check
+    /// foreground colours against them.
+    static let pine950Hex: UInt32 = 0x0B_10_0C
+    static let pine900Hex: UInt32 = 0x15_1C_16
+
+    static let pine950 = Color(hex: pine950Hex)
+    static let pine900 = Color(hex: pine900Hex)
     static let fern400 = Color(hex: 0x7D_C9_8F)
     static let amber400 = Color(hex: 0xDF_A7_5C)
     static let signal500 = Color(hex: 0xE2_69_5E)

@@ -5,6 +5,11 @@ extension StemLaneState {
     ///
     /// Mirrors `MixMatrix`: solo beats mute, and while any lane is soloed the
     /// others are silent, so the value says what the listener actually hears.
+    /// VoiceOver label for the lane's volume slider, e.g. "Vocals volume".
+    var volumeAccessibilityLabel: String {
+        String(localized: "\(displayName) volume", comment: "VoiceOver label for a stem's volume slider")
+    }
+
     func waveformAccessibilityValue(anySolo: Bool) -> String {
         var parts = [displayName]
         if isSoloed {

@@ -5,6 +5,8 @@ import SwiftUI
 struct SVVolumeSlider: View {
     @Binding var volume: Float
     var tint: Color = .sv.accent
+    /// VoiceOver label; lanes pass "<stem> volume" so six sliders aren't all "Volume".
+    var label: String = String(localized: "Volume")
 
     private let knobSize: CGFloat = 24
     private let trackHeight: CGFloat = 4
@@ -40,7 +42,7 @@ struct SVVolumeSlider: View {
         }
         .frame(height: SVSpacing.minHit)
         .accessibilityElement()
-        .accessibilityLabel("Volume")
+        .accessibilityLabel(Text(verbatim: label))
         .accessibilityValue(Text(Double(volume), format: .percent.precision(.fractionLength(0))))
         .accessibilityAdjustableAction { direction in
             let step: Float = 0.05

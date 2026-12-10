@@ -20,8 +20,13 @@ struct StemLaneView: View {
     var onExport: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
 
-    private var color: Color { LaneColorMath.color(forStemIndex: lane.index) }
+    private var isHighContrast: Bool { contrast == .increased }
+
+    private var color: Color {
+        LaneColorMath.color(forStemIndex: lane.index, highContrast: isHighContrast)
+    }
 
     private var isBackgrounded: Bool { anySolo && !lane.isSoloed }
 
@@ -65,6 +70,7 @@ struct StemLaneView: View {
                 Text(lane.displayName)
                     .font(SVTypography.headline)
                     .foregroundStyle(color)
+                SVLaneStateBadge(isMuted: lane.isMuted, isSoloed: lane.isSoloed)
                 if lane.isLowEnergy {
                     Text("Low energy")
                         .font(SVTypography.caption)
@@ -72,6 +78,7 @@ struct StemLaneView: View {
                 }
                 Spacer()
                 SVMuteSoloButtons(
+                    stemName: lane.displayName,
                     isMuted: lane.isMuted,
                     isSoloed: lane.isSoloed,
                     onMute: onMute,
@@ -82,11 +89,19 @@ struct StemLaneView: View {
                 .frame(height: SVSpacing.laneHeight)
             SVVolumeSlider(
                 volume: Binding(get: { lane.volume }, set: { onVolume($0) }),
-                tint: color
+                tint: color,
+                label: lane.volumeAccessibilityLabel
             )
         }
         .padding(SVSpacing.md)
-        .background(soloTintedSurface, in: RoundedRectangle(cornerRadius: SVRadius.card, style: .continuous))
+        .background(soloTintedSurface, in: .rect(cornerRadius: SVRadius.card, style: .continuous))
+        .overlay {
+            // Increase Contrast: give each card an edge, not just a tint step.
+            if isHighContrast {
+                RoundedRectangle(cornerRadius: SVRadius.card, style: .continuous)
+                    .strokeBorder(Color.sv.textSecondary, lineWidth: SVSpacing.hairline)
+            }
+        }
     }
 
     private var deskBody: some View {

@@ -10,9 +10,16 @@ struct SVWaveformCanvas: View {
     /// Current playhead time, for the played/unplayed split.
     let playhead: TimeInterval
     let color: Color
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    /// Increase Contrast lifts the unplayed half so it doesn't fade into the lane.
+    private var unplayedAlpha: Double {
+        contrast == .increased ? SVWaveMetrics.unplayedAlphaHighContrast : SVWaveMetrics.unplayedAlpha
+    }
 
     var body: some View {
-        Canvas { context, size in
+        let unplayedAlpha = unplayedAlpha
+        return Canvas { context, size in
             guard !waveform.isEmpty, waveform.duration > 0, visible.duration > 0 else {
                 drawPlaceholder(context: context, size: size)
                 return
@@ -69,7 +76,7 @@ struct SVWaveformCanvas: View {
                 let isPlayed = timeStart <= playhead
                 context.fill(
                     Path(roundedRect: rect, cornerRadius: SVWaveMetrics.barWidth / 2),
-                    with: .color(isPlayed ? color : color.opacity(SVWaveMetrics.unplayedAlpha))
+                    with: .color(isPlayed ? color : color.opacity(unplayedAlpha))
                 )
             }
         }

@@ -2,6 +2,8 @@ import CoreGraphics
 
 /// Spacing, radii, and control metrics.
 enum SVSpacing {
+    /// Rings and borders (mute/solo off state, Increase Contrast card edge).
+    static let hairline: CGFloat = 1
     static let xs: CGFloat = 4
     static let sm: CGFloat = 8
     static let md: CGFloat = 12
@@ -36,6 +38,8 @@ enum SVWaveMetrics {
     static let verticalFill: CGFloat = 0.88
     /// Unplayed (right-of-needle) wave alpha.
     static let unplayedAlpha: Double = 0.28
+    /// Unplayed wave alpha under Increase Contrast.
+    static let unplayedAlphaHighContrast: Double = 0.5
     /// Muted lane alpha (design §03).
     static let mutedAlpha: Double = 0.35
     /// Non-soloed lanes gray out to this alpha when any solo is active.

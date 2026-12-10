@@ -37,8 +37,13 @@ struct DesignSystemCatalog: View {
                             SVCapsuleButton(title: "Record", systemImage: "mic.fill", style: .secondary) {}
                         }
                         SVAdaptiveStack(spacing: SVSpacing.lg) {
-                            SVMuteSoloButtons(isMuted: true, isSoloed: false, onMute: {}, onSolo: {})
-                            SVMuteSoloButtons(isMuted: false, isSoloed: true, onMute: {}, onSolo: {})
+                            SVMuteSoloButtons(
+                                stemName: "Vocals", isMuted: false, isSoloed: false, onMute: {}, onSolo: {}
+                            )
+                            SVMuteSoloButtons(stemName: "Drums", isMuted: true, isSoloed: false, onMute: {}, onSolo: {})
+                            SVMuteSoloButtons(stemName: "Bass", isMuted: false, isSoloed: true, onMute: {}, onSolo: {})
+                            SVLaneStateBadge(isMuted: false, isSoloed: true)
+                            SVLaneStateBadge(isMuted: true, isSoloed: false)
                             SVStemBadge(count: 5)
                         }
                         SVVolumeSlider(volume: $volume, tint: LaneColorMath.color(forStemIndex: 2))
@@ -69,13 +74,11 @@ struct DesignSystemCatalog: View {
                 }
 
                 section("Lane colors (golden-angle, red band skipped)") {
-                    HStack(spacing: SVSpacing.xs) {
-                        ForEach(0..<10, id: \.self) { index in
-                            RoundedRectangle(cornerRadius: SVRadius.badge)
-                                .fill(LaneColorMath.color(forStemIndex: index))
-                                .frame(width: 32, height: 32)
-                        }
-                    }
+                    laneSwatches(highContrast: false)
+                }
+
+                section("Lane colors — Increase Contrast") {
+                    laneSwatches(highContrast: true)
                 }
             }
             .padding(SVSpacing.xl)
@@ -90,6 +93,21 @@ struct DesignSystemCatalog: View {
                 .foregroundStyle(Color.sv.textSecondary)
                 .textCase(.uppercase)
             content()
+        }
+    }
+
+    /// The six lane colours with the stem name each one carries in a 6-stem split,
+    /// written in that colour on the lane surface, as lanes show them.
+    private func laneSwatches(highContrast: Bool) -> some View {
+        SVAdaptiveStack(spacing: SVSpacing.sm) {
+            // Indices, not `enumerated()`: its RandomAccessCollection conformance needs iOS 26.
+            ForEach(StemCatalog.sixStemNames.indices, id: \.self) { index in
+                Text(verbatim: StemCatalog.localizedName(StemCatalog.sixStemNames[index]))
+                    .font(SVTypography.headline)
+                    .foregroundStyle(LaneColorMath.color(forStemIndex: index, highContrast: highContrast))
+                    .padding(SVSpacing.xs)
+                    .background(Color.sv.surface, in: .rect(cornerRadius: SVRadius.badge))
+            }
         }
     }
 

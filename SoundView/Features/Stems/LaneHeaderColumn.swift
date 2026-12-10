@@ -16,14 +16,7 @@ struct LaneHeaderColumn: View {
                     .font(SVTypography.headline)
                     .foregroundStyle(color)
                     .lineLimit(1)
-                if lane.isSoloed {
-                    Text("SOLO")
-                        .font(SVTypography.caption.weight(.bold))
-                        .foregroundStyle(Color.sv.canvas)
-                        .padding(.horizontal, SVSpacing.xs)
-                        .padding(.vertical, 1)
-                        .background(Color.sv.edit, in: RoundedRectangle(cornerRadius: SVRadius.badge))
-                }
+                SVLaneStateBadge(isMuted: lane.isMuted, isSoloed: lane.isSoloed)
             }
             if lane.isLowEnergy {
                 Text("Low energy")
@@ -35,9 +28,11 @@ struct LaneHeaderColumn: View {
                     get: { lane.volume },
                     set: { onVolume($0) }
                 ),
-                tint: color
+                tint: color,
+                label: lane.volumeAccessibilityLabel
             )
             SVMuteSoloButtons(
+                stemName: lane.displayName,
                 isMuted: lane.isMuted,
                 isSoloed: lane.isSoloed,
                 onMute: onMute,
