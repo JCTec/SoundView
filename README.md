@@ -73,28 +73,38 @@ and `SoundView/Services/Storage/`.
 
 ## Accessibility
 
-- **VoiceOver.** Every control is labeled. Each stem lane's waveform reports its
-  state as an accessibility value, for example "Drums, muted, level 80%" or
-  "Bass, silent while another stem is soloed". Mute and solo are announced as
-  selected or not, and volume sliders report their percentage.
+- **VoiceOver.** The timeline is one adjustable element ("Playback position,
+  1 minute, 20 seconds of 5 minutes"; swipe to move 5 s). Each lane's waveform
+  reports what you hear ("Drums, muted, level 80%"). Mute, solo and volume name
+  their stem ("Mute Vocals"). Separation start, completion and failure are
+  announced, and Magic Tap plays or pauses from anywhere in the mixer.
+- **Colour.** Nothing relies on colour alone. Mute and solo are a ring when off
+  and a filled disc when on, lanes carry "Solo" / "Muted" badges, and Increase
+  Contrast raises lane colours to AAA (checked by unit tests).
 - **Dynamic Type.** Text styles only. Buttons grow with their labels, mute/solo
   hit targets scale with `@ScaledMetric`, and paired controls and library rows
   become a column at accessibility sizes (`SVAdaptiveStack`). The design-system
   catalog is captured at the largest size (AX5) by a UI test and reviewed by eye.
-- **Reduce Motion.** Animations go through `SVAnimation.motion` and
-  `SVAnimation.transition`. Under Reduce Motion, slides and springs become
-  cross-fades or nothing, and the loading wave holds still.
+- **Reduce Motion.** Every animation and transition goes through
+  `SVAnimation.motion` / `SVAnimation.transition`, and SwiftLint fails the build
+  on one that doesn't. Under Reduce Motion, state flips are instant, slides become
+  cross-fades, and the loading wave holds still.
+- **Keyboard (Mac).** Space, ⌘← / ⌘→, ⌘E, plus ⌥1–⌥6 mute and ⌥⇧1–⌥⇧6 solo per
+  lane. The timeline and volume sliders take focus and arrow keys.
 - **Languages.** English, Spanish and French through a String Catalog, including
   plurals and the microphone prompt.
 
-Not covered yet: a full VoiceOver pass on a device, and audio graphs or
-sonification for the waveforms.
+Behaviour, the keyboard map and the device-pass script are in
+[`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md). The VoiceOver device pass
+(import, separate, mix, export on iPhone and Mac) is written down there but
+has not been run yet. Audio graphs or sonification for the waveforms aren't
+covered.
 
 ## Testing
 
 | Suite | Framework | What it covers |
 |-------|-----------|----------------|
-| `SoundViewTests/Math`, `Features` | Swift Testing | STFT, overlap-add, peaks, viewport, mix matrix, lane accessibility values |
+| `SoundViewTests/Math`, `Features` | Swift Testing | STFT, overlap-add, peaks, viewport, mix matrix, contrast, lane accessibility values, announcements, seeking |
 | `SoundViewTests` (services) | XCTest | FileStore packages, export, waveform cache, separation end to end |
 | `SoundViewUITests` | XCTest, Robot pattern | Library, stem view, mute/solo, screenshots |
 
@@ -164,7 +174,7 @@ Full attribution is in [NOTICE.md](NOTICE.md) and on the app's About screen.
 | Stem mixer | Multi-lane play, mute, solo, volume |
 | Export | Mix, all stems (zip) or picked stems, WAV or M4A |
 | Platforms | iPhone, iPad desk layout, native Mac |
-| Accessibility, localization | VoiceOver values, Dynamic Type to AX5, Reduce Motion, en/es/fr |
+| Accessibility, localization | VoiceOver timeline and announcements, Increase Contrast, Reduce Motion, Mac keyboard, Dynamic Type to AX5, en/es/fr |
 
 | Not ready yet |
 |---------------|

@@ -108,7 +108,7 @@ Read these before larger changes:
 
 ## PR instructions
 
-- `swiftlint lint` must report no errors and no new warnings. (Four length/complexity warnings in `CoreMLDemucsBackend`, `AudioFileIO+Resample` and `SVMuteSoloButtons` predate this guide; don't add to them.)
+- `swiftlint lint` must report no errors and no new warnings. (Three length/complexity warnings in `CoreMLDemucsBackend` and `AudioFileIO+Resample` predate this guide; don't add to them.)
 - The build must pass on iOS and macOS, and unit and UI tests must be green (`make test`, `make test-ui`, `make test-mac`). CI runs all three.
 - Add an entry to `docs/development/WORKLOG.md` when behavior or architecture changes.
 - Keep commits small and single-purpose. Never rewrite published history, change signing, or edit `LICENSE`.

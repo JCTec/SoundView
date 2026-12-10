@@ -101,6 +101,23 @@ Every component: dark (default) + light, compact width, Dynamic Type XXXL sample
 
 ## Accessibility
 
-- AA contrast on Pine  
-- Identifiers via `A11yID`  
-- VoiceOver labels from product copy (human, not paths)  
+See also `docs/ACCESSIBILITY.md` (behaviour, keyboard map, device pass).
+
+- AA contrast on Pine. Lane colours (`LaneColorMath`) are held to AA as text on
+  canvas and surface, and to AAA under Increase Contrast, by
+  `LaneColorContrastTests` (`ContrastMath`, `docs/MATH.md` §7a).
+- Never colour alone. `SVMuteSoloButtons` show off as a hollow ring and on as a
+  filled disc. `SVLaneStateBadge` writes "Solo" / "Muted" next to the lane name.
+- Increase Contrast (`colorSchemeContrast == .increased`): high-contrast lane
+  colours, 2 pt mute/solo rings, `SVWaveMetrics.unplayedAlphaHighContrast`, and
+  a `hairline` edge on lane cards.
+- Motion: every `.animation` / `.transition` goes through
+  `SVAnimation.motion` / `SVAnimation.transition`, state flips included. The
+  SwiftLint rules `sv_raw_animation` / `sv_raw_transition` enforce this.
+- Timeline: `svPlaybackPosition(position:duration:onStep:)` lays one adjustable,
+  focusable element over the ruler.
+- Identifiers via `A11yID`. A screen's identifier goes on an
+  `.accessibilityElement(children: .contain)`, so it doesn't overwrite its
+  children's identifiers.
+- VoiceOver labels come from product copy (human, not paths) and name the stem
+  ("Mute Vocals", "Vocals volume").

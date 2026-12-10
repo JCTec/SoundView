@@ -191,7 +191,28 @@ Approximate in sRGB for SwiftUI without full CSS oklch (MVP):
 
 Deterministic: `colorIndex(forStemIndex:)` only depends on index (+ optional song seed).
 
+Tones: standard \(S = 0.45, B = 0.75\); Increase Contrast \(S = 0.30, B = 0.92\) (same hue).
+
 **Impl:** `LaneColorMath.swift`.
+
+---
+
+## 7a. Contrast ratio (WCAG 2.x)
+
+Lane colours are drawn as text (stem names) on Pine, so they're checked numerically.
+
+1. HSB → sRGB: \(h' = 6h\), \(c = B\cdot S\), \(x = c\,(1 - |h' \bmod 2 - 1|)\), \(m = B - c\);
+   take \((c, x, 0)\) permuted by sector \(\lfloor h' \rfloor\), then add \(m\) to each channel.
+2. Linearize each channel: \(c_{lin} = c / 12.92\) if \(c \le 0.04045\), else \(((c + 0.055)/1.055)^{2.4}\).
+3. Relative luminance: \(L = 0.2126R + 0.7152G + 0.0722B\).
+4. Ratio: \((L_{light} + 0.05) / (L_{dark} + 0.05)\), from 1 to 21.
+
+Thresholds held by tests for lanes 0…5 against Pine 950 and Pine 900:
+≥ 4.5 (AA text) at the standard tone, ≥ 7 (AAA) at the Increase Contrast tone.
+At \(B = 0.72\), lanes 1 and 4 measured 4.3:1 on Pine 900. Raising it to 0.75
+gives a minimum of 4.6:1.
+
+**Impl:** `ContrastMath.swift`; tests `ContrastMathTests`, `LaneColorContrastTests`.
 
 ---
 

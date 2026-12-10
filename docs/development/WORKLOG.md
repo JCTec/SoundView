@@ -735,3 +735,52 @@ UI 7 (2 skipped by destination), 0 failures
 macOS: build + SoundViewTests green
 swiftlint lint: 0 errors, 4 pre-existing warnings
 ```
+
+---
+
+## Accessibility bar: timeline, announcements, colour, keyboard · 2026-12-10
+
+Branch `a11y/voiceover-bar`. The README claimed "every control is labeled". That
+was true, but a VoiceOver user still couldn't seek, wasn't told when separation
+finished, and on the Mac had menu shortcuts that did nothing. This pass closes
+those gaps. The claim itself now waits for a dated device pass
+(`docs/ACCESSIBILITY.md`).
+
+- **Timeline.** `svPlaybackPosition` lays one adjustable, focusable element over
+  the ruler. It reads "Playback position, 1 minute, 20 seconds of 5 minutes" and
+  moves 5 s per swipe or arrow key (`StemPlayerModel.step`). Spoken times use
+  `Duration.UnitsFormatStyle`, so they are localized. Both stem screens are now
+  `.contain` containers; before this, their identifier silently overwrote every
+  child's.
+- **Announcements.** `AccessibilityAnnouncing` (`SystemAnnouncer`, via
+  `AppEnvironment`) speaks separation start, completion (high priority, posted
+  before the view swap) and failure. Cancel is silent.
+- **Speech over playback.** Magic Tap plays or pauses on iOS, and VoiceOver's
+  Audio Ducking handles the overlap. The mix level is never changed by the app.
+- **Colour.** Mute/solo show off as a ring and on as a disc, and are labelled
+  with their stem. "Solo" / "Muted" badges appear in both layouts. Volume
+  sliders are labelled per stem. Under Increase Contrast, lane colours are
+  AAA, rings thicken, the unplayed wave is brighter and lane cards get an edge.
+  The new `ContrastMath` and its tests found lanes 1 and 4 at 4.3:1 on Pine 900,
+  so the base brightness went from 0.72 to 0.75.
+- **Motion.** The mute/solo and lane state flips go through
+  `SVAnimation.motion`. The SwiftLint custom rules `sv_raw_animation` and
+  `sv_raw_transition` fail on raw modifiers.
+- **Mac keyboard.** `MenuCommands` acts on focused scene values (player and
+  export action): Space, ⌘←/⌘→, ⌘E, ⌥1–6 mute and ⌥⇧1–6 solo. The empty
+  New Window override is removed. The volume slider takes focus and arrow
+  keys. The sidebar deletes with Delete (confirmed) and through an accessibility
+  action.
+- **Gotcha.** `ForEach(x.enumerated())` needs iOS 26 (the
+  `RandomAccessCollection` conformance). On our targets, use indices.
+
+Evidence (2026-12-10, Xcode 27.1, iOS simulator + macOS):
+
+```
+make test:     ✔ Swift Testing 79 tests in 22 suites; XCTest 24, 0 failures
+make test-ui:  8 executed, 2 skipped by destination, 0 failures
+               (incl. testTimelineReportsPosition, testWaveformAccessibilityValueTracksMuteAndSolo)
+make test-mac: ✔ Swift Testing 79 tests in 22 suites, 0 failures
+swiftlint lint: 0 errors, 3 pre-existing warnings (was 4)
+Device pass:   not yet run; script in docs/ACCESSIBILITY.md
+```
