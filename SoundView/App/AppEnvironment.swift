@@ -39,7 +39,9 @@ final class AppEnvironment {
         self.fileStore = store
         let catalog = ModelCatalog()
         self.modelCatalog = catalog
-        self.stemSeparator = StemSeparator(fileStore: store, catalog: catalog)
+        self.stemSeparator = LaunchArguments.showsShowcaseSeparation
+            ? ShowcaseSeparator()
+            : StemSeparator(fileStore: store, catalog: catalog)
         self.stemMixer = StemMixer()
         self.announcer = announcer
     }

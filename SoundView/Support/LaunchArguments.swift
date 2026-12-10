@@ -5,6 +5,10 @@ enum LaunchArguments {
     /// Sample packages in memory (`PreviewFileStore`) instead of the real library.
     static var usesPreviewLibrary: Bool { has("-previewLibrary") }
 
+    /// Marketing screenshots: separation holds at 62% with two stems found
+    /// (`ShowcaseSeparator`), so the capture is stable.
+    static var showsShowcaseSeparation: Bool { has("-showcaseSeparation") }
+
     /// DEBUG: show `DesignSystemCatalog` as the root (screenshot review).
     static var showsDesignCatalog: Bool { has("-designCatalog") }
 
