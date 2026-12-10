@@ -41,6 +41,9 @@ excluded:
   - .derivedData
   - DerivedData
   - tools
+  # Build-time scripts (release packaging, marketing renderers): never ship.
+  - scripts
+  - vendor
 custom_rules:
   # Reduce Motion: every animation goes through SVAnimation.motion(_:reduceMotion:).
   # The leading-whitespace anchor skips TimelineView(.animation(paused:)).
