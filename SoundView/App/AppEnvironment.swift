@@ -9,11 +9,16 @@ final class AppEnvironment {
     let stemSeparator: any StemSeparating
     let modelCatalog: any ModelCataloging
     let stemMixer: StemMixer
+    /// Speaks status changes (separation start / finish / failure) to VoiceOver.
+    let announcer: any AccessibilityAnnouncing
     /// Human storage sentence for Settings (“SoundView in iCloud Drive”).
     private(set) var storageDisplaySentence = String(localized: "SoundView in iCloud Drive")
     private(set) var syncStatus: SyncStatus = .syncedWithiCloud
 
-    init(fileStore: (any FileStoreProtocol)? = nil) {
+    init(
+        fileStore: (any FileStoreProtocol)? = nil,
+        announcer: any AccessibilityAnnouncing = SystemAnnouncer()
+    ) {
         // Configure logging at the composition root (independent of scene lifecycle):
         // os_log + a retrievable file, then surface any prior unclean exit.
         Log.configure(sink: CompositeLogSink([OSLogSink(), FileLogSink()]))
@@ -36,6 +41,7 @@ final class AppEnvironment {
         self.modelCatalog = catalog
         self.stemSeparator = StemSeparator(fileStore: store, catalog: catalog)
         self.stemMixer = StemMixer()
+        self.announcer = announcer
     }
 
     static let preview = AppEnvironment(fileStore: PreviewFileStore())

@@ -49,7 +49,8 @@ struct SeparationView: View {
             viewModel.mode = mode
             viewModel.bind(
                 separator: environment.stemSeparator,
-                catalog: environment.modelCatalog
+                catalog: environment.modelCatalog,
+                announcer: environment.announcer
             )
             await viewModel.startSeparation()
         }
@@ -86,6 +87,10 @@ struct SeparationView: View {
 
             ProgressView(value: viewModel.progress)
                 .tint(Color.sv.accent)
+                .accessibilityLabel(
+                    Text("Separation progress", comment: "VoiceOver label for the separation progress bar")
+                )
+                .accessibilityIdentifier(A11yID.Separation.progress)
                 .padding(.horizontal, SVSpacing.xxl)
 
             Text(viewModel.progressLabel)

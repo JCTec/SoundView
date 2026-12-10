@@ -17,6 +17,7 @@ extension SeparationView {
 
         private var separator: (any StemSeparating)?
         private var catalog: (any ModelCataloging)?
+        private var announcer: (any AccessibilityAnnouncing)?
 
         init(song: SongPackage, mode: StemMode, quality: SeparationQuality = .default) {
             self.song = song
@@ -43,15 +44,20 @@ extension SeparationView {
             return String(localized: "Found \(count) stems so far… · ~\(eta)s left")
         }
 
-        func bind(separator: any StemSeparating, catalog: (any ModelCataloging)?) {
+        func bind(
+            separator: any StemSeparating,
+            catalog: (any ModelCataloging)?,
+            announcer: (any AccessibilityAnnouncing)? = nil
+        ) {
             self.separator = separator
             self.catalog = catalog
+            self.announcer = announcer
         }
 
         func startSeparation() async {
             guard !isRunning else { return }
             guard isSelectedEngineAvailable else {
-                errorMessage = String(localized: "The studio model isn’t ready in this build yet.")
+                fail(with: String(localized: "The studio model isn’t ready in this build yet."))
                 return
             }
             guard let separator else {
@@ -64,6 +70,7 @@ extension SeparationView {
             errorMessage = nil
             foundStems = []
             progress = 0
+            announceStart()
 
             do {
                 for try await event in separator.separate(
@@ -78,14 +85,19 @@ extension SeparationView {
                         foundStems = stems
                         progress = 1
                         isFinished = true
+                        // Post before the package-changed notification swaps this
+                        // screen for the stem view, so the news isn't lost.
+                        announceFinished()
                     }
                 }
+                if !isFinished { announceFinished() }
                 isFinished = true
                 isRunning = false
             } catch is CancellationError {
+                // The user cancelled (or left the screen): nothing to announce.
                 isRunning = false
             } catch {
-                errorMessage = humanMessage(for: error)
+                fail(with: humanMessage(for: error))
                 isRunning = false
             }
         }
@@ -93,6 +105,34 @@ extension SeparationView {
         func cancel() {
             task?.cancel()
             isRunning = false
+        }
+
+        // MARK: - Announcements (VoiceOver)
+
+        private func announceStart() {
+            let count = StemCatalog.names(for: mode).count
+            announcer?.announce(
+                String(localized: "Separating into \(count) stems.",
+                       comment: "VoiceOver announcement when stem separation starts"),
+                priority: .normal
+            )
+        }
+
+        private func announceFinished() {
+            announcer?.announce(
+                String(localized: "Separation finished. \(foundStems.count) stems ready.",
+                       comment: "VoiceOver announcement when stem separation completes"),
+                priority: .high
+            )
+        }
+
+        private func fail(with message: String) {
+            errorMessage = message
+            announcer?.announce(
+                String(localized: "Separation failed. \(message)",
+                       comment: "VoiceOver announcement when separation fails; the argument is the reason"),
+                priority: .high
+            )
         }
 
         private func humanMessage(for error: Error) -> String {
