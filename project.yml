@@ -76,6 +76,7 @@ targets:
   SoundViewTests:
     type: bundle.unit-test
     platform: iOS
+    supportedDestinations: [iOS, macOS]
     sources:
       - path: SoundViewTests
       # Shared fixtures (repo root) — not compiled as source
@@ -95,6 +96,7 @@ targets:
   SoundViewUITests:
     type: bundle.ui-testing
     platform: iOS
+    supportedDestinations: [iOS, macOS]
     sources:
       - path: SoundViewUITests
       # Same audio fixtures available to UI tests when needed

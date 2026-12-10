@@ -5,9 +5,13 @@ import os
 /// suspect for a crash during full-song separation).
 enum MemoryReport {
     /// Bytes remaining before this app is likely jetsam-killed. Returns 0 where
-    /// the API is unavailable (e.g. the simulator).
+    /// the API is unavailable: the simulator, and macOS, which has no jetsam limit.
     static var availableBytes: UInt64 {
+        #if os(macOS)
+        0
+        #else
         UInt64(os_proc_available_memory())
+        #endif
     }
 
     /// The app's current physical memory footprint (what jetsam accounts for).
