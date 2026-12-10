@@ -19,8 +19,7 @@ SoundViewUITests/          # Robot-pattern UI tests
 Fixtures/                  # Shared test assets (not in app)
 docs/                      # Product, conventions, math, design system
 project.yml                # XcodeGen
-plan.md                    # Path 4 engine plan (owner-locked decisions)
-MISSION.md                 # Active execution contract
+docs/development/          # Engine plan, mission, worklog
 tools/convert_htdemucs.py  # Meta Demucs → Core ML converter (build-time only)
 ```
 
@@ -46,7 +45,7 @@ the whole story, with parity numbers, is in [docs/COREML.md](docs/COREML.md).
 | [docs/MATH.md](docs/MATH.md) | Core math |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tokens & components |
 | [docs/COREML.md](docs/COREML.md) | On-device Meta Demucs → Core ML conversion |
-| [plan.md](plan.md) | Engine plan |
+| [docs/development/](docs/development/) | Engine plan, mission, worklog |
 | [AGENTS.md](AGENTS.md) | Agent / contributor entry |
 
 ## Principles

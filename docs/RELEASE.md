@@ -3,7 +3,7 @@
 > **Owner decision (recorded 2026-07-21):** bundle Meta's official Demucs
 > (`htdemucs_ft`, four fine-tuned models → Core ML) as the **only** separation
 > engine. Fully offline, on-device. Spleeter and BS-RoFormer removed.
-> Execution: `MISSION.md` · plan: `plan.md` · conversion: `docs/COREML.md`.
+> Execution: [`development/MISSION.md`](development/MISSION.md) · plan: [`development/plan.md`](development/plan.md) · conversion: [`COREML.md`](COREML.md).
 
 Goal: an open-source build with best-in-class on-device separation.
 

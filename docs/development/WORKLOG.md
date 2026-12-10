@@ -1,6 +1,16 @@
-# WORKLOG — Path 3 Dual-Model Release
+# WORKLOG — Meta Demucs (`htdemucs_ft`) on-device engine
 
-The owner reads only this file to track the build. Gates appended in order.
+SoundView's separation engine is Meta's official Demucs (`htdemucs_ft`),
+converted to Core ML and run on device. This log records how it got there,
+gate by gate, in the order the work happened.
+
+The engine changed twice before settling. The early sections (Days 1–3, the
+post-release fixes, Path 4) were written while Spleeter and then BS-RoFormer were
+the engine; both are gone from the code. The pipeline those sections built (the
+backend protocol, overlap-add streaming, the streaming WAV writer, export, the
+memory fixes) is what Demucs runs on today. For the current engine, start at
+[Engine switch → Meta official Demucs](#engine-switch--meta-official-demucs-htdemucs_ft--2026-07-21).
+
 Format per entry: **Gate** · PASS/FAIL · evidence (command + output snippet) · time.
 
 ---
