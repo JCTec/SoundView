@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 
 /// Disk cache for peak-tier pyramids — computing tiers means decoding the whole
 /// stem, so every open after the first should skip straight to draw.
@@ -57,24 +58,22 @@ enum WaveformTierCache {
     /// cache-file read. Bounded, thread-safe (loads run on detached tasks).
     private static let memory = MemoryStore()
 
-    private final class MemoryStore: @unchecked Sendable {
-        private let lock = NSLock()
-        private var entries: [String: WaveformTiers] = [:]
+    /// The dictionary lives inside the lock, so the type is checked `Sendable`.
+    private final class MemoryStore: Sendable {
+        private let entries = OSAllocatedUnfairLock<[String: WaveformTiers]>(initialState: [:])
         private let capacity = 24 // ~2.5 MB per 5-min stem at the finest tier
 
         func value(for key: String) -> WaveformTiers? {
-            lock.lock()
-            defer { lock.unlock() }
-            return entries[key]
+            entries.withLock { $0[key] }
         }
 
         func store(_ tiers: WaveformTiers, for key: String) {
-            lock.lock()
-            defer { lock.unlock() }
-            if entries.count >= capacity {
-                entries.removeAll() // simple full flush; songs reload from disk cheaply
+            entries.withLock { entries in
+                if entries.count >= capacity {
+                    entries.removeAll() // simple full flush; songs reload from disk cheaply
+                }
+                entries[key] = tiers
             }
-            entries[key] = tiers
         }
     }
 

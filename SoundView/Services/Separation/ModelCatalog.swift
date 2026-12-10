@@ -27,7 +27,10 @@ protocol ModelCataloging: Sendable {
 ///   manifest ship.
 /// - **DEBUG only**: if the models are missing, falls back to the demo song's
 ///   reference stems so UI/dev flows still run — never a product quality claim.
-final class ModelCatalog: ModelCataloging, @unchecked Sendable {
+///
+/// Stateless (availability is re-read from the bundle each call), so it is a
+/// checked `Sendable` with nothing to protect.
+final class ModelCatalog: ModelCataloging, Sendable {
     func isAvailable(_ quality: SeparationQuality) -> Bool {
         switch quality {
         case .studio:

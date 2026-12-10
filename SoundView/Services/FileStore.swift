@@ -8,8 +8,8 @@ import Foundation
 /// - All multi-step writes go through `NSFileCoordinator`.
 /// - UI never receives absolute paths — only `SongPackage` + `SyncStatus`.
 actor FileStore: FileStoreProtocol {
-    /// `FileManager` is used only inside this actor; marked unsafe for Swift 6 Sendable checks.
-    nonisolated(unsafe) private let fileManager: FileManager
+    /// Actor-isolated: `FileManager` isn't `Sendable`, and it never leaves the actor.
+    private let fileManager: FileManager
     private let root: StorageRoot
     private let jsonEncoder: JSONEncoder
     private let jsonDecoder: JSONDecoder

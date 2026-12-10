@@ -55,10 +55,11 @@ protocol StemMixing: Sendable {
 // MARK: - Preview / mock
 
 /// Preview store for DesignSystem-first development and SwiftUI previews.
-final class PreviewFileStore: FileStoreProtocol, @unchecked Sendable {
+/// An actor, because imports and deletes mutate its in-memory song list.
+actor PreviewFileStore: FileStoreProtocol {
     private var songs: [SongPackage]
-    var syncStatus: SyncStatus
-    var storageSentence: String
+    private let syncStatus: SyncStatus
+    private let storageSentence: String
 
     init(
         songs: [SongPackage] = SongPackage.samples,

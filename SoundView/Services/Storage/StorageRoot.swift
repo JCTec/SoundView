@@ -32,11 +32,11 @@ struct StorageRoot: Sendable, Equatable {
 }
 
 /// Resolves the package root: iCloud ubiquity container when available, else local app support.
-/// Not `Sendable` — `FileManager` is used only during short-lived resolution on the caller’s actor.
-struct StorageRootResolver: @unchecked Sendable {
+/// Deliberately not `Sendable`: it holds a `FileManager` and lives only for one
+/// `resolve()` call on the caller's actor (`FileStore.init`).
+struct StorageRootResolver {
     let ubiquityContainerIdentifier: String?
-    /// Shared `FileManager` is thread-safe for the operations we use (directory create / ubiquity URL).
-    nonisolated(unsafe) let fileManager: FileManager
+    let fileManager: FileManager
 
     init(
         ubiquityContainerIdentifier: String? = "iCloud.com.soundview.app",

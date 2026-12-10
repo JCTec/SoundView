@@ -51,8 +51,9 @@ final class AppEnvironment {
     }
 }
 
-/// Environment injection without crossing MainActor isolation on `EnvironmentKey`.
-private struct AppEnvironmentKey: @preconcurrency EnvironmentKey {
+/// Environment injection. `AppEnvironment` is `@MainActor`, hence implicitly
+/// `Sendable`, so the static default needs no isolation workaround.
+private struct AppEnvironmentKey: EnvironmentKey {
     static let defaultValue: AppEnvironment? = nil
 }
 
