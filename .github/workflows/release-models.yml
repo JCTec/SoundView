@@ -11,6 +11,10 @@ on:
         description: "Release tag for the models (e.g. models-v1)"
         required: true
         default: "models-v1"
+      skip_validation:
+        description: "Skip the parity gate (only if Fixtures/DemoSong/ has no song)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +41,26 @@ jobs:
           pip install --upgrade pip
           pip install "torch" "coremltools>=8.0" "demucs" "soundfile" "numpy"
           python convert_htdemucs.py 2>&1 | tee ../htdemucs_export.log
-          python convert_htdemucs.py --validate ../Fixtures/Audio/Idilio.mp3
+
+      # The parity gate needs real music (it reads 7.8 s starting 10 s in), so
+      # it runs on the demo song in Fixtures/DemoSong/. No song fails the job
+      # unless the run explicitly opts out.
+      - name: Parity gate (--validate)
+        working-directory: tools
+        env:
+          SKIP_VALIDATION: ${{ inputs.skip_validation }}
+        run: |
+          source .venv/bin/activate
+          SONG=$(find ../Fixtures/DemoSong -maxdepth 1 -type f \
+            \( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.wav' -o -iname '*.aif*' \) | sort | head -1)
+          if [ -n "$SONG" ]; then
+            python convert_htdemucs.py --validate "$SONG"
+          elif [ "$SKIP_VALIDATION" = "true" ]; then
+            echo "::warning::Parity gate skipped: no song in Fixtures/DemoSong/."
+          else
+            echo "::error::No song in Fixtures/DemoSong/ to validate against. Add one, or rerun with skip_validation."
+            exit 1
+          fi
 
       - name: Package models
         run: |

@@ -21,15 +21,6 @@ targets:
       - path: SoundView
         excludes:
           - "**/.DS_Store"
-      # Development / QA mix — imported into FileStore on DEBUG launch.
-      - path: Fixtures/Audio/Idilio.mp3
-        buildPhase: resources
-        type: file
-      # NOTE: the ~312 MB htdemucs_6s Idilio reference pack (a DEBUG-only dev
-      # fallback) is intentionally NOT bundled or committed — it can't live in git,
-      # and real Core ML models now ship. `ReferenceStemBank.isIdilioPackAvailable`
-      # no-ops when absent. To use it locally, fetch the pack and add the folder
-      # back here. Keeping it out lets CI/fresh clones build.
       # Separation engine: Meta's official Demucs (htdemucs_ft). The four
       # fine-tuned Core ML models (htdemucs_ft_{drums,bass,other,vocals}.mlpackage)
       # + htdemucs_manifest.json ship in SoundView/Resources/, produced by
@@ -55,6 +46,12 @@ targets:
         CODE_SIGN_ENTITLEMENTS: SoundView/SoundView.entitlements
         ENABLE_HARDENED_RUNTIME: YES
         COMBINE_HIDPI_IMAGES: YES
+    postBuildScripts:
+      # DEBUG demo song: copies Fixtures/DemoSong/ into the bundle on Debug builds
+      # only. Empty by default; the app skips seeding when nothing is there.
+      - name: Embed demo song (Debug)
+        path: scripts/embed-demo-song.sh
+        basedOnDependencyAnalysis: false
     entitlements:
       path: SoundView/SoundView.entitlements
       properties:

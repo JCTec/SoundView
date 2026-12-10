@@ -38,7 +38,7 @@ final class StemExporterTests: XCTestCase {
         _ stems: [StemExporter.Stem], selection: StemExportSelection, format: StemExportFormat
     ) async throws -> URL {
         var result: URL?
-        for try await event in StemExporter(title: "Idilio").export(
+        for try await event in StemExporter(title: "Export Test").export(
             stems: stems, selection: selection, format: format
         ) {
             if case .finished(let url) = event { result = url }

@@ -63,6 +63,6 @@ The four Core ML models (~412 MB, CC-BY-NC) are **not** in git.
 
 ## Notes
 
-- The reference-stem dev pack (`Fixtures/Audio/Idilio-stems`, ~312 MB) is a
-  DEBUG-only convenience and is git-ignored — not required to build.
+- The DEBUG demo song (`Fixtures/DemoSong/`) and its optional reference stems
+  are local conveniences, not required to build. See `Fixtures/DemoSong/README.md`.
 - CI/release run on Xcode `latest-stable` to match the shipping toolchain.

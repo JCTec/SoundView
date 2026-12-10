@@ -1,9 +1,9 @@
 import Foundation
 
-/// Produces real stems from the bundled Demucs `htdemucs_6s` pack for Idilio.
+/// DEBUG fallback used when the Core ML models aren't installed: serves the
+/// demo song's precomputed `htdemucs_6s` stems (`ReferenceStemBank`).
 ///
-/// For other titles, throws — until Core ML HTDemucs is bundled. This keeps the
-/// separation pipeline honest: either real audio stems or a clear error.
+/// Any other song throws. The pipeline stays honest: real stems or a clear error.
 struct ReferenceDemucsBackend: StemSeparationBackend {
     func separate(
         originalURL: URL,
@@ -35,7 +35,7 @@ struct ReferenceDemucsBackend: StemSeparationBackend {
         mode: StemMode,
         continuation: AsyncThrowingStream<BackendStemEvent, Error>.Continuation
     ) async throws {
-        try validateIdilio(title: title, duration: duration)
+        try validateDemoSong(title: title)
         continuation.yield(.progress(0.05, eta: 8))
 
         let six = try await loadSixStemURLs(continuation: continuation)
@@ -48,13 +48,13 @@ struct ReferenceDemucsBackend: StemSeparationBackend {
         try yieldStems(workURLs, continuation: continuation)
     }
 
-    private static func validateIdilio(title: String, duration: TimeInterval) throws {
-        guard ReferenceStemBank.matchesIdilio(title: title, duration: duration) else {
+    private static func validateDemoSong(title: String) throws {
+        guard ReferenceStemBank.matchesDemoSong(title: title) else {
             throw StemSeparatorError.modelUnavailable(
-                "On-device Core ML model not bundled yet. Development track “Idilio” uses precomputed Demucs stems."
+                "The Demucs models aren’t installed in this build. Run make models, then rebuild."
             )
         }
-        guard ReferenceStemBank.isIdilioPackAvailable else {
+        guard ReferenceStemBank.isPackAvailable else {
             throw StemSeparatorError.missingReferencePack
         }
     }
@@ -64,10 +64,7 @@ struct ReferenceDemucsBackend: StemSeparationBackend {
     ) async throws -> [String: URL] {
         var six: [String: URL] = [:]
         for (index, key) in ReferenceStemBank.sixKeys.enumerated() {
-            guard let url = ReferenceStemBank.stemURL(
-                folder: ReferenceStemBank.idilioFolder,
-                key: key
-            ) else {
+            guard let url = ReferenceStemBank.stemURL(key: key) else {
                 throw StemSeparatorError.missingReferencePack
             }
             six[key] = url
@@ -161,7 +158,7 @@ enum StemSeparatorError: Error, LocalizedError, Sendable {
         case .modelUnavailable(let message):
             return message
         case .missingReferencePack:
-            return "Bundled Idilio Demucs stems are missing from the app. Run scripts/separate_idilio.sh."
+            return "The demo song’s reference stems are missing. See Fixtures/DemoSong/README.md."
         }
     }
 }

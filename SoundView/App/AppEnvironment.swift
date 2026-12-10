@@ -45,7 +45,7 @@ final class AppEnvironment {
         syncStatus = await fileStore.currentSyncStatus()
     }
 
-    /// DEBUG only: import bundled `Idilio.mp3` into the real FileStore when missing.
+    /// DEBUG only: import the demo song (if one was added) into the real FileStore.
     func seedDevelopmentLibraryIfNeeded() async {
         await DevelopmentLibrarySeeder.seedIfNeeded(using: fileStore)
     }

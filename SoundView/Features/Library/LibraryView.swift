@@ -28,7 +28,7 @@ struct LibraryView: View {
         .accessibilityIdentifier(A11yID.Library.screen)
         .task {
             viewModel.updateStore(environment.fileStore)
-            // Ensure Idilio package exists before first load (DEBUG).
+            // DEBUG: import the demo song (if added) before the first load.
             await environment.seedDevelopmentLibraryIfNeeded()
             await environment.refreshStorageStatus()
             await viewModel.load()
@@ -86,7 +86,7 @@ struct LibraryView: View {
                     Section {
                         SVSyncStatusLine(status: viewModel.syncStatus)
                         #if DEBUG
-                        SVDebugBadge(label: "Idilio uses real Demucs stems")
+                        SVDebugBadge(label: ModelCatalog.debugStatusLine)
                         #endif
                     }
                     ForEach(viewModel.songs) { song in

@@ -1,29 +1,24 @@
-# Audio fixtures
+# Audio fixtures (tests only)
 
-| File / folder | Role |
-|---------------|------|
-| **`Idilio.mp3`** | Development mix (~5:09). Bundled; DEBUG launch seeds into real FileStore. |
-| **`Idilio-stems/`** | **Real Demucs `htdemucs_6s` stems** for Idilio: `vocals`, `drums`, `bass`, `guitar`, `piano`, `other`. |
-| `Test.mp3` | Unit-test host copy (same audio as Idilio for now). |
+| File | What it is | Used by |
+|------|------------|---------|
+| `synthetic-clip.m4a` | 10 s · stereo · 44.1 kHz · AAC. Tones plus noise, no real music. | `SoundViewTests` via `TestFixtures.clipURL` |
 
-## Regenerating stems (Python parity)
+Regenerate it with:
 
 ```bash
-./scripts/separate_idilio.sh
+python3 tools/make_test_fixture.py
 ```
 
-Uses Meta’s **htdemucs_6s** — the same 6-stem family as a typical Python Demucs pass  
-(bass / drums / guitar / other / piano / vocals). “Other” can still contain residual bits of several sources.
+The script uses the Python standard library to render the signal (bass tone,
+stepped melody, a vibrato pad, noise bursts on the beat, a low noise floor; the
+noise is seeded, so the PCM is the same every run) and macOS's `afconvert` to
+encode AAC. AAC keeps the tests on a compressed decoder, the same path a real
+import takes.
 
-## What the app does with them
+The separation E2E test (`SeparationE2ETests`) runs Demucs on the first 8 s of
+this clip when the Core ML models are installed, and skips otherwise. Parity
+against Meta's PyTorch forward is checked in Python by
+`tools/convert_htdemucs.py --validate`, not here.
 
-1. Library loads **Idilio** as an unseparated package (real mix file).  
-2. **Separate** copies the bundled Demucs WAVs into the package (progress is real I/O + energy tagging).  
-3. Stem View / Desk **play the real WAVs** via `AVAudioEngine` (mute / solo / volume).  
-4. Waveforms are **real peak decimation** from those WAVs — not sine placeholders.
-
-On-device Core ML HTDemucs (no precomputed pack) is the next backend swap; the pipeline is already shaped for it.
-
-## Size note
-
-Each stem is ~52 MB 16-bit stereo WAV (~5 min). Pack is local under `Fixtures/Audio/Idilio-stems/` (gitignored). Rebuild needs those files present.
+The DEBUG demo song is separate: see [`../DemoSong/README.md`](../DemoSong/README.md).

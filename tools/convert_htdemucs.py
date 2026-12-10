@@ -9,7 +9,7 @@ is 100% Swift; this script only emits the `.mlpackage`s + manifest the app bundl
     python convert_htdemucs.py --smoke
     python convert_htdemucs.py --only vocals            # de-risk one model
     python convert_htdemucs.py --export 2>&1 | tee ../htdemucs_export.log
-    python convert_htdemucs.py --validate ../Fixtures/Audio/Idilio.mp3
+    python convert_htdemucs.py --validate path/to/song.mp3   # any real music, 20 s or longer
 
 Model: `htdemucs_ft` — a BagOfModels of four fine-tuned HTDemucs nets, one per
 stem (identity mixing weights: source i comes from model i). We export each net

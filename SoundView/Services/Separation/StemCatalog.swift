@@ -36,7 +36,7 @@ enum StemCatalog {
 
     /// Map a 6-stem pack down to the requested mode (sum companions into Other / Accompaniment).
     static func reduceSixStemKeys(for mode: StemMode) -> [String] {
-        // Keys match bundled `Idilio-stems/*.wav` basenames without extension.
+        // Keys match the reference stem WAV basenames (`ReferenceStemBank.sixKeys`).
         switch mode {
         case .two:
             return ["vocals", "accompaniment"] // accompaniment built by summing non-vocals

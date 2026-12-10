@@ -11,7 +11,7 @@ struct SoundViewApp: App {
                 .preferredColorScheme(.dark)
                 .task {
                     // Logging is configured in AppEnvironment.init (composition root).
-                    // Real package on disk (DEBUG) so library testing uses Idilio, not empty demo lists.
+                    // DEBUG: import the demo song from Fixtures/DemoSong/, when one was added.
                     await environment.seedDevelopmentLibraryIfNeeded()
                     await environment.refreshStorageStatus()
                 }

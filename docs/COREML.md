@@ -77,7 +77,7 @@ Two independent proofs on a real audio chunk:
 2. **Conversion** — Core ML reconstructed stem vs the official forward. The audible,
    end-to-end number; gated at **25 dB** (fp16 through a deep transformer).
 
-Measured (Idilio.mp3, 2026-07-21):
+Measured on a full-length music track (2026-07-21):
 
 | stem | decomposition | Core ML stem (fp16) |
 |------|---------------|---------------------|

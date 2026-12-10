@@ -112,5 +112,5 @@ struct StemExportSheet: View {
 }
 
 #Preview {
-    StemExportSheet(title: "Idilio", stems: [])
+    StemExportSheet(title: "Demo Song", stems: [])
 }

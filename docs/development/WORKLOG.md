@@ -84,7 +84,7 @@ Package + manifest exist; compiler check passes. ✅
 ### Gate D1-B (parity) · **PASS** · worst 42.0 dB ≥ 40 dB gate
 
 ```
-$ python convert_spleeter.py --validate ../Fixtures/Audio/Idilio.mp3
+$ python convert_spleeter.py --validate <development track>.mp3
 [spleeter] vocals←'Identity_3': SNR 51.7 dB
 [spleeter] drums ←'Identity_1': SNR 51.0 dB
 [spleeter] bass  ←'Identity'  : SNR 48.9 dB
@@ -95,7 +95,7 @@ First run used a synthetic tonal probe → worst 14.6 dB, but "other" hit 52 dB:
 the tones routed almost entirely to *other*, starving the other 3 stems'
 references to ~0 so constant fp16 error dominated their SNR (a measurement
 artifact, not a conversion defect). Switched the probe to real audio (ffmpeg
-decode of Idilio, 30 s in) as the mission's `--validate` command intends — all
+decode of the development track, 30 s in) as the mission's `--validate` command intends — all
 four stems land at 42–52 dB, cleanly fp16-tolerance. Conversion is faithful.
 
 ### Build / bundle check (end-of-day cadence)
@@ -190,7 +190,7 @@ stem WAVs → honest per-chunk ETA. Output names resolved from the manifest, so 
 
 `Services/Separation/ModelCatalog.swift`: `SeparationEngine` value type (id,
 display name, tier, availability); `SeparationQuality` (Models/) is the UI-facing
-enum. Standard = Spleeter (always available; Idilio reference as dev fallback);
+enum. Standard = Spleeter (always available; the development track's reference stems as dev fallback);
 High quality = Demucs resolved from **Application Support/Models** (user import)
 first, then a dev-bundled model (reuses `CoreMLDemucsBackend`, now accepting an
 imported-model URL). `installHighQualityModel` compiles the package, **validates
@@ -232,7 +232,7 @@ the app build:
 **Gates pending the green build (owner supplies the Demucs model):**
 - **D2-A** (unit suite incl. SpleeterSpec tests green) — code + tests written &
   type-checked; runs once the build is green.
-- **D2-B** (simulator: Idilio via Spleeter, 4 audible stems) — needs the bundled
+- **D2-B** (simulator: the development track via Spleeter, 4 audible stems) — needs the bundled
   Spleeter `.mlmodelc` in the build (auto-included via the recursive `SoundView`
   source path; coremlc already accepted the package during the Day-1 build attempt)
   + a green build.
@@ -341,7 +341,7 @@ Test Case '…testSpleeterStemsSumToMixWithinOneDB' passed (12.96s)   ** TEST SU
 
 `SoundViewTests/Integration/SeparationE2ETests.swift`:
 - **Spleeter gate** (bundled): stems sum ≈ mix within **1 dB RMS**, no stem
-  all-zero, runtime logged. Does *not* compare to the Idilio Demucs reference
+  all-zero, runtime logged. Does *not* compare to the development track's Demucs reference
   stems (cross-model SNR meaningless), per the mission.
 - **Demucs gate**: per-stem SNR ≥ **25 dB** vs reference stems; `XCTSkip` with no
   model. Plus `SoundViewTests/Services/StemExporterTests.swift` (mix/zip/single/
@@ -384,7 +384,7 @@ Test Case '…testSpleeterStemsSumToMixWithinOneDB' passed (12.96s)   ** TEST SU
   new export/quality/about robots + IDs compile and are ready to drive.
 - **D3-C · DONE** — ⛔1 **✅** (Path 3 in code), ⛔2 **✅** (Spleeter E2E green,
   −0.01 dB — see below), 🔶3 **✅** (export). RELEASE.md/README updated to match.
-- **D2-A · PASS**, **D2-B · PASS** (Spleeter separates Idilio end-to-end, stems
+- **D2-A · PASS**, **D2-B · PASS** (Spleeter separates the development track end-to-end, stems
   sum to mix at −0.01 dB), **D3.2 harness · green**.
 
 The build is no longer red — every gate that doesn't need a Demucs model is

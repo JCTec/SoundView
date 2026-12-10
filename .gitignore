@@ -48,13 +48,9 @@ coverage/
 # Grok / agent local
 .grok/
 
-# Offline Demucs workspace (regenerate with scripts/separate_idilio.sh)
+# Offline Demucs workspace
 .venv-demucs/
 .derived-demucs/
-
-# Large generated stem WAVs stay local unless you opt into LFS
-# (app build still uses Fixtures/Audio/Idilio-stems when present)
-Fixtures/Audio/Idilio-stems/*.wav
 
 # Build tooling virtualenv (tools/README.md)
 tools/.venv/
@@ -68,5 +64,5 @@ tools/checkpoints/
 # tools/convert_htdemucs.py. The manifest JSON stays tracked — it's the contract.
 SoundView/Resources/*.mlpackage/
 
-# DEBUG-only htdemucs_6s reference stems (~312 MB, fetched/local, never in git)
-Fixtures/Audio/Idilio-stems/
+# DEBUG demo song's htdemucs_6s reference stems (~300 MB, local only)
+Fixtures/DemoSong/stems/
