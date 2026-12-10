@@ -6,7 +6,7 @@ PROJECT := SoundView.xcodeproj
 # Xcode versions / CI runners) instead of hardcoding a device name.
 PICK_SIM := xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x.get('isAvailable') and 'iPhone' in x['name']))"
 
-.PHONY: help bootstrap generate models fixture lint build build-mac test test-ui test-mac screenshots open release-models clean
+.PHONY: help bootstrap generate models fixture lint build build-mac test test-ui test-mac screenshots marketing-screens marketing app-icon open release-models clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -36,7 +36,8 @@ test: generate ## Run the unit + integration test suite
 test-ui: generate ## Run the Robot-pattern UI tests on an iPhone simulator
 	@UDID=$$($(PICK_SIM)); echo "Simulator: $$UDID"; \
 	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) \
-		-destination "id=$$UDID" -only-testing:SoundViewUITests CODE_SIGNING_ALLOWED=NO
+		-destination "id=$$UDID" -only-testing:SoundViewUITests \
+		-skip-testing:SoundViewUITests/AppStoreScreenshotUITests CODE_SIGNING_ALLOWED=NO
 
 build-mac: generate ## Build the native macOS app
 	xcodebuild build -project $(PROJECT) -scheme $(SCHEME) \
@@ -50,6 +51,18 @@ screenshots: generate ## Capture iPhone review shots into /tmp/soundview-shots (
 	@UDID=$$($(PICK_SIM)); echo "Simulator: $$UDID"; \
 	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -destination "id=$$UDID" \
 		-only-testing:SoundViewUITests/ScreenshotReviewTests CODE_SIGNING_ALLOWED=NO
+
+# Marketing assets (docs/SCREENSHOTS.md). fastlane needs Homebrew Ruby, not the system 2.6.
+RUBY_PATH := PATH="/opt/homebrew/opt/ruby/bin:$$PATH"
+
+marketing-screens: ## Capture marketing screenshots on 3 simulators, then render (fastlane)
+	$(RUBY_PATH) bundle exec fastlane screenshots
+
+marketing: ## Re-render marketing assets from existing captures (no simulator)
+	swift scripts/generate_marketing_assets.swift
+
+app-icon: ## Regenerate the placeholder app icon (asset catalog + Marketing/AppIcon-1024.png)
+	swift scripts/generate_app_icon.swift
 
 fixture: ## Regenerate the synthetic unit-test clip (Fixtures/Audio)
 	python3 tools/make_test_fixture.py

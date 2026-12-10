@@ -1,0 +1,110 @@
+{
+  "$comment": "Single source of truth for SoundView's marketing imagery, read by scripts/generate_marketing_assets.swift (ported from Dyslexify). Colors are [red, green, blue] in the 0-255 range, optionally with a fourth alpha component. Each screenshot `id` must match a snapshot(...) call in SoundViewUITests/AppStoreScreenshotUITests.swift. Each target's `style` is iphone, ipad or mac and selects its layout; anything else fails the run. Palettes come from the app: Pine (canvas), Fern (accent), Amber (edit) and the lane colours. Sizes follow the App Store's accepted dimensions, but SoundView is not distributed there (CC-BY-NC weights, see NOTICE.md).",
+
+  "app": {
+    "name": "SoundView",
+    "tagline": "Every song, in stems.",
+    "heroMeta": "iPhone  ·  iPad  ·  Mac  ·  On-device Demucs  ·  Free & open source",
+    "heroGradient": { "top": [11, 16, 12], "bottom": [30, 48, 34] },
+    "heroTitleColor": [237, 241, 236],
+    "heroSubtitleColor": [196, 212, 199],
+    "heroMetaColor": [125, 150, 131]
+  },
+
+  "screenshots": [
+    {
+      "id": "01-library",
+      "showcaseFilename": "01-your-songs-split.png",
+      "title": "Your Songs, Split",
+      "subtitle": "Vocals, drums, bass and more, on your device.",
+      "gradient": { "top": [21, 28, 22], "bottom": [40, 64, 46] },
+      "titleColor": [237, 241, 236],
+      "subtitleColor": [190, 206, 193]
+    },
+    {
+      "id": "02-mixer",
+      "showcaseFilename": "02-mix-every-stem.png",
+      "title": "Mix Every Stem",
+      "subtitle": "Mute, solo and level each part as it plays.",
+      "gradient": { "top": [125, 201, 143], "bottom": [84, 160, 106] },
+      "titleColor": [11, 16, 12],
+      "subtitleColor": [24, 54, 33]
+    },
+    {
+      "id": "03-separating",
+      "showcaseFilename": "03-private-by-design.png",
+      "title": "Private by Design",
+      "subtitle": "Demucs runs on your device. Nothing is uploaded.",
+      "gradient": { "top": [98, 70, 116], "bottom": [58, 40, 72] },
+      "titleColor": [246, 240, 250],
+      "subtitleColor": [214, 200, 226]
+    },
+    {
+      "id": "04-export",
+      "showcaseFilename": "04-take-it-with-you.png",
+      "title": "Take It With You",
+      "subtitle": "Export the mix, every stem, or just the ones you pick.",
+      "gradient": { "top": [223, 167, 92], "bottom": [196, 134, 62] },
+      "titleColor": [38, 25, 5],
+      "subtitleColor": [83, 58, 15]
+    }
+  ],
+
+  "instagram": {
+    "$comment": "4:5 feed posts: title only, the screen bleeding off the bottom edge. Each id picks a screenshot above and reuses its title, palette and showcaseFilename; captures come from sourceTarget, which must be an iphone-style target.",
+    "directory": "InstagramAssets",
+    "width": 1080,
+    "height": 1350,
+    "sourceTarget": "iPhone-6.9",
+    "screenshots": ["01-library", "02-mixer", "03-separating"]
+  },
+
+  "targets": [
+    {
+      "id": "iPhone-6.9",
+      "displayName": "iPhone 6.9-inch",
+      "width": 1320,
+      "height": 2868,
+      "sourceDevice": "iPhone 17 Pro Max",
+      "plainDirectory": "iPhone-6.9-plain",
+      "showcaseDirectory": "iPhone-6.9-showcase",
+      "style": "iphone",
+      "isPrimary": true
+    },
+    {
+      "id": "iPhone-6.5",
+      "displayName": "iPhone 6.5-inch",
+      "width": 1242,
+      "height": 2688,
+      "sourceDevice": "iPhone 11 Pro Max",
+      "plainDirectory": "iPhone-6.5-plain",
+      "showcaseDirectory": "iPhone-6.5-showcase",
+      "style": "iphone"
+    },
+    {
+      "$comment": "No 01-library on iPad: with no song selected the desk shows its empty state, and the mixer frame already shows the library sidebar.",
+      "id": "iPad-13",
+      "displayName": "iPad 13-inch",
+      "width": 2064,
+      "height": 2752,
+      "sourceDevice": "iPad Pro 13-inch (M5)",
+      "showcaseDirectory": "iPad-13-previews",
+      "style": "ipad",
+      "screenshots": ["02-mixer", "03-separating", "04-export"]
+    },
+    {
+      "$comment": "Composited from the iPad capture into a drawn macOS window (snapshot can't drive macOS) -- see docs/SCREENSHOTS.md#macos. `sourceStatusBarInset` is the iPad Pro 13-inch status bar in source pixels, cropped off first; it belongs to `sourceDevice`, so change the two together.",
+      "id": "macOS",
+      "displayName": "Mac",
+      "width": 2880,
+      "height": 1800,
+      "sourceDevice": "iPad Pro 13-inch (M5)",
+      "plainDirectory": "macOS-plain",
+      "showcaseDirectory": "macOS-showcase",
+      "style": "mac",
+      "sourceStatusBarInset": 56,
+      "mirrorsCaptures": true,
+      "screenshots": ["02-mixer", "03-separating", "04-export"]
+    }
+  ]
+}
