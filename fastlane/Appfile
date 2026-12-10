@@ -1,0 +1,5 @@
+app_identifier("com.soundview.app")
+
+# No `apple_id` and no team on purpose. SoundView is not distributed on the App
+# Store (the bundled Demucs weights are CC-BY-NC, see NOTICE.md), and nothing
+# here authenticates against App Store Connect. See docs/SCREENSHOTS.md.

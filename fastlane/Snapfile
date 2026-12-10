@@ -1,0 +1,35 @@
+# Marketing screenshot capture (`bundle exec fastlane screenshots`).
+# See docs/SCREENSHOTS.md. Keep `devices` in sync with MARKETING_DEVICES in the
+# Fastfile and the `sourceDevice` values in Marketing/copy.json.
+
+project("./SoundView.xcodeproj")
+scheme("SoundView")
+
+# One simulator per image size, each rendering natively at that size so the
+# renderer never upscales:
+#   iPhone 17 Pro Max      1320x2868  6.9-inch
+#   iPhone 11 Pro Max      1242x2688  6.5-inch
+#   iPad Pro 13-inch (M5)  2064x2752  13-inch
+devices([
+  "iPhone 17 Pro Max",
+  "iPhone 11 Pro Max",
+  "iPad Pro 13-inch (M5)"
+])
+
+languages(["en-US"])
+output_directory("./fastlane/screenshots")
+only_testing(["SoundViewUITests/AppStoreScreenshotUITests"])
+
+clear_previous_screenshots(true)
+# 9:41, full battery and signal, no carrier.
+override_status_bar(true)
+
+# Simulator builds need no signing; the iCloud entitlement isn't exercised
+# because every capture uses the in-memory preview library.
+xcargs("CODE_SIGNING_ALLOWED=NO")
+
+concurrent_simulators(true)
+stop_after_first_error(true)
+skip_open_summary(true)
+
+# No dark_mode: SoundView always draws dark (`.preferredColorScheme(.dark)`).

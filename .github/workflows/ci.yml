@@ -68,6 +68,7 @@ jobs:
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -resultBundlePath TestResults-iOS.xcresult \
+            -skip-testing:SoundViewUITests/AppStoreScreenshotUITests \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
 

@@ -1,0 +1,95 @@
+# SoundView marketing automation.
+#
+# Scope: screenshots and marketing artwork only. SoundView is not distributed
+# on the App Store (CC-BY-NC weights, see NOTICE.md), so there is no `deliver`,
+# `pilot`, `match` or `gym`, nothing authenticates, and no signing is needed.
+# Tests run through the Makefile (`make test`, `make test-ui`, `make test-mac`).
+# See docs/SCREENSHOTS.md.
+
+require "json"
+require "shellwords"
+
+default_platform(:ios)
+
+# Pinned because each renders natively at a store image size, so the renderer
+# never upscales. Keep in sync with fastlane/Snapfile and the `sourceDevice`
+# values in Marketing/copy.json.
+#
+#   iPhone 17 Pro Max      1320x2868  6.9-inch
+#   iPhone 11 Pro Max      1242x2688  6.5-inch
+#   iPad Pro 13-inch (M5)  2064x2752  13-inch
+#
+# No Mac entry: `snapshot` can't drive a macOS app, so the renderer composites
+# the Mac frames from the iPad capture (docs/SCREENSHOTS.md#macos).
+MARKETING_DEVICES = [
+  "iPhone 17 Pro Max",
+  "iPhone 11 Pro Max",
+  "iPad Pro 13-inch (M5)"
+].freeze
+
+def simctl_json(*args)
+  JSON.parse(`xcrun simctl list #{args.join(' ')} --json`)
+rescue JSON::ParserError
+  UI.user_error!("Could not read `xcrun simctl list #{args.join(' ')}`.")
+end
+
+def available_simulator_names
+  simctl_json("devices", "available")["devices"].values.flatten.map { |device| device["name"] }
+end
+
+# The newest installed iOS runtime that supports `device_name`. Newer runtimes
+# drop older devices (iOS 27.1 no longer lists the iPhone 11 Pro Max), so the
+# newest runtime overall isn't always usable.
+def runtime_for(device_name)
+  runtimes = simctl_json("runtimes")["runtimes"].select do |runtime|
+    runtime["isAvailable"] &&
+      runtime["identifier"].include?("SimRuntime.iOS") &&
+      (runtime["supportedDeviceTypes"] || []).any? { |type| type["name"] == device_name }
+  end
+  UI.user_error!("No installed iOS runtime supports #{device_name}.") if runtimes.empty?
+
+  runtimes.max_by { |runtime| Gem::Version.new(runtime["version"]) }["identifier"]
+end
+
+def device_type_for(device_name)
+  type = simctl_json("devicetypes")["devicetypes"].find { |entry| entry["name"] == device_name }
+  UI.user_error!("Xcode has no simulator device type named #{device_name}.") if type.nil?
+
+  type["identifier"]
+end
+
+platform :ios do
+  desc "Create any missing marketing simulator so screenshots are reproducible"
+  lane :prepare_simulators do
+    available = available_simulator_names
+    missing = MARKETING_DEVICES.reject { |name| available.include?(name) }
+
+    if missing.empty?
+      UI.message("All marketing simulators are present.")
+      next
+    end
+
+    missing.each do |name|
+      runtime = runtime_for(name)
+      UI.message("Creating simulator: #{name} (#{runtime})")
+      sh(
+        "xcrun simctl create #{name.shellescape} #{device_type_for(name).shellescape} #{runtime.shellescape}",
+        log: false
+      )
+    end
+  end
+
+  desc "Capture simulator screenshots, then render the marketing assets"
+  lane :screenshots do
+    prepare_simulators
+    sh("cd .. && xcodegen generate")
+    capture_screenshots
+    marketing
+  end
+
+  desc "Re-render marketing assets from existing captures (no simulator)"
+  lane :marketing do
+    # `sh` runs in fastlane/, hence the `cd ..`.
+    sh("cd .. && swift scripts/generate_marketing_assets.swift")
+  end
+end

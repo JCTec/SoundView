@@ -66,3 +66,11 @@ SoundView/Resources/*.mlpackage/
 
 # DEBUG demo song's htdemucs_6s reference stems (~300 MB, local only)
 Fixtures/DemoSong/stems/
+
+# fastlane (marketing screenshots). Raw captures are mirrored into
+# AppStoreSimulatorCaptures/ so `fastlane marketing` re-renders without a simulator.
+vendor/bundle/
+fastlane/screenshots/
+fastlane/test_output/
+fastlane/report.xml
+fastlane/Preview.html
