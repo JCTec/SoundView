@@ -37,6 +37,7 @@ enum A11yID {
         static let export = "stem.export"
         static func lane(_ id: String) -> String { "stem.lane.\(id)" }
         static func laneExport(_ id: String) -> String { "stem.laneExport.\(id)" }
+        static func laneWave(_ id: String) -> String { "stem.laneWave.\(id)" }
         static let exportSheet = "stem.exportSheet"
         static let exportRun = "stem.exportRun"
         static let exportShare = "stem.exportShare"

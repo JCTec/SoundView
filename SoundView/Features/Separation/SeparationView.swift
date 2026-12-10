@@ -6,6 +6,7 @@ struct SeparationView: View {
     let song: SongPackage
     @Binding var mode: StemMode
     @Environment(\.appEnvironment) private var environment
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ViewModel
 
@@ -71,7 +72,10 @@ struct SeparationView: View {
                                 .svCaption()
                         }
                     }
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .transition(SVAnimation.transition(
+                        .opacity.combined(with: .move(edge: .bottom)),
+                        reduceMotion: reduceMotion
+                    ))
                 }
             }
             .animation(SVAnimation.chrome, value: viewModel.foundStems.count)

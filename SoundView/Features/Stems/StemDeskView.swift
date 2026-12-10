@@ -7,6 +7,7 @@ struct StemDeskView: View {
     let songID: String?
     @Binding var focusedStemID: String?
     @Environment(\.appEnvironment) private var environment
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: ViewModel
     @State private var stemMode: StemMode = .default
     @State private var exportRequest: StemExportRequest?
@@ -81,7 +82,9 @@ struct StemDeskView: View {
                 .overlay(alignment: .topTrailing) {
                     if player.showsReturnChip {
                         SVReturnToPlayheadChip {
-                            withAnimation(SVAnimation.spring) { player.returnToPlayhead() }
+                            withAnimation(SVAnimation.motion(SVAnimation.spring, reduceMotion: reduceMotion)) {
+                                player.returnToPlayhead()
+                            }
                         }
                         .padding(SVSpacing.md)
                     }

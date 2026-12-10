@@ -106,6 +106,8 @@ struct StemLaneView: View {
 
     // MARK: - Pieces
 
+    /// One VoiceOver element per waveform: what the stem is, whether you hear
+    /// it (solo / muted), and its level. See `waveformAccessibilityValue`.
     @ViewBuilder
     private var wave: some View {
         ZStack {
@@ -118,6 +120,10 @@ struct StemLaneView: View {
             }
         }
         .animation(SVAnimation.chrome, value: lane.waveform.isEmpty)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Waveform", comment: "VoiceOver label for a stem lane's waveform"))
+        .accessibilityValue(lane.waveformAccessibilityValue(anySolo: anySolo))
+        .accessibilityIdentifier(A11yID.Stem.laneWave(lane.id))
     }
 
     @ViewBuilder
