@@ -10,13 +10,13 @@ extension RecorderView {
         private var timer: Timer?
 
         var statusTitle: String {
-            if isRecording { return "RECORDING" }
-            if elapsed > 0 { return "PAUSED" }
-            return "Tap to record"
+            if isRecording { return String(localized: "RECORDING") }
+            if elapsed > 0 { return String(localized: "PAUSED") }
+            return String(localized: "Tap to record")
         }
 
         var technicalStrip: String {
-            "48 kHz · WAV · peak ready"
+            String(localized: "48 kHz · WAV · peak ready")
         }
 
         func toggleRecord() {

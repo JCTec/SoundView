@@ -24,7 +24,7 @@ struct SVTransportBar: View {
                     .foregroundStyle(Color.sv.canvas)
                     .background(Color.sv.accent, in: Circle())
             }
-            .accessibilityLabel(isPlaying ? "Pause" : "Play")
+            .accessibilityLabel(isPlaying ? Text("Pause") : Text("Play"))
             .accessibilityIdentifier(A11yID.Transport.playPause)
 
             Button(action: onSkipForward) {

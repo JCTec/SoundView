@@ -15,7 +15,7 @@ struct StorageRoot: Sendable, Equatable {
     var displaySentence: String {
         switch kind {
         case .iCloud:
-            return "SoundView in iCloud Drive"
+            return String(localized: "SoundView in iCloud Drive", comment: "Library storage location")
         case .local:
             return SyncStatus.onThisDevice.sentence
         }

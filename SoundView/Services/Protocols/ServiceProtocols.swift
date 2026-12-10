@@ -86,7 +86,7 @@ actor PreviewFileStore: FileStoreProtocol {
             duration: 0,
             stemCount: nil,
             formatLabel: url.pathExtension.uppercased(),
-            relativeDayLabel: "Today",
+            relativeDayLabel: String(localized: "Today"),
             stems: [],
             separationProgress: nil
         )

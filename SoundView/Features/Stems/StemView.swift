@@ -104,7 +104,8 @@ struct StemView: View {
 
     private func header(playhead: TimeInterval) -> some View {
         HStack {
-            Text("\(song.stemCount ?? song.stems.count) stems · \(TimeFormatting.timecode(seconds: song.duration))")
+            Text("\(song.stemCount ?? song.stems.count) stems · \(TimeFormatting.timecode(seconds: song.duration))",
+                 comment: "Stem view header: stem count, then song length")
                 .svCaption()
             Spacer()
             SVTimecodeLabel(seconds: playhead, showMillis: true)

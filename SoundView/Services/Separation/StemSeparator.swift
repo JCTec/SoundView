@@ -39,7 +39,7 @@ final class StemSeparator: StemSeparating, Sendable {
                 do {
                     guard let backend else {
                         throw StemSeparatorError.modelUnavailable(
-                            "The studio model isn’t ready in this build yet."
+                            String(localized: "The studio model isn’t ready in this build yet.")
                         )
                     }
                     try await self.runSeparation(

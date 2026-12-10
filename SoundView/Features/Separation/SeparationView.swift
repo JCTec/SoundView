@@ -65,7 +65,7 @@ struct SeparationView: View {
                     HStack {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(Color.sv.accent)
-                        Text(stem.name)
+                        Text(StemCatalog.localizedName(stem.name))
                             .svHeadline()
                         if stem.isLowEnergy {
                             Text("Low energy")

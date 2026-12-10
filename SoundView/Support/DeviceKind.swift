@@ -37,5 +37,13 @@ enum DeviceKind {
 
     static var deviceWord: String { cached.withLock { $0 } }
 
-    static var localStorageSentence: String { "On this \(deviceWord)" }
+    /// Whole sentences rather than "On this \(word)": other languages inflect
+    /// the article per device (French: "cet iPhone", "ce Mac").
+    static var localStorageSentence: String {
+        switch deviceWord {
+        case "iPad": String(localized: "On this iPad", comment: "Library storage location")
+        case "Mac": String(localized: "On this Mac", comment: "Library storage location")
+        default: String(localized: "On this iPhone", comment: "Library storage location")
+        }
+    }
 }

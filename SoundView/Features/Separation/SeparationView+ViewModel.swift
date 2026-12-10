@@ -36,11 +36,11 @@ extension SeparationView {
                 return errorMessage
             }
             if isFinished {
-                return "Done · \(foundStems.count) stems"
+                return String(localized: "Done · \(foundStems.count) stems")
             }
             let count = foundStems.count
             let eta = max(1, Int(((1 - progress) * 30).rounded()))
-            return "Found \(count) stems so far… · ~\(eta)s left"
+            return String(localized: "Found \(count) stems so far… · ~\(eta)s left")
         }
 
         func bind(separator: any StemSeparating, catalog: (any ModelCataloging)?) {
@@ -51,7 +51,7 @@ extension SeparationView {
         func startSeparation() async {
             guard !isRunning else { return }
             guard isSelectedEngineAvailable else {
-                errorMessage = "The studio model isn’t ready in this build yet."
+                errorMessage = String(localized: "The studio model isn’t ready in this build yet.")
                 return
             }
             guard let separator else {
@@ -101,10 +101,10 @@ extension SeparationView {
                 case .modelUnavailable(let message):
                     return message
                 case .missingReferencePack:
-                    return "Separation couldn’t finish. Try again."
+                    return String(localized: "Separation couldn’t finish. Try again.")
                 }
             }
-            return "Separation couldn’t finish. Try again."
+            return String(localized: "Separation couldn’t finish. Try again.")
         }
 
         private func startDemoProgress() async {

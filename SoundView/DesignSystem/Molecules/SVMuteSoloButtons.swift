@@ -33,12 +33,12 @@ struct SVMuteSoloButtons: View {
         title: String,
         isOn: Bool,
         onColor: Color,
-        label: String,
+        label: LocalizedStringResource,
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(verbatim: title)
                 .font(SVTypography.headline.monospaced())
                 .frame(width: SVSpacing.minHit, height: SVSpacing.minHit)
                 .foregroundStyle(isOn ? Color.sv.canvas : Color.sv.textPrimary)
@@ -46,7 +46,7 @@ struct SVMuteSoloButtons: View {
                 .animation(SVAnimation.stateFlip, value: isOn)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(Text(label))
         .accessibilityAddTraits(isOn ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }

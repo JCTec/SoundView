@@ -41,7 +41,7 @@ struct SVVolumeSlider: View {
         .frame(height: SVSpacing.minHit)
         .accessibilityElement()
         .accessibilityLabel("Volume")
-        .accessibilityValue("\(Int(volume * 100)) percent")
+        .accessibilityValue(Text(Double(volume), format: .percent.precision(.fractionLength(0))))
         .accessibilityAdjustableAction { direction in
             let step: Float = 0.05
             volume = min(max(volume + (direction == .increment ? step : -step), 0), 1)

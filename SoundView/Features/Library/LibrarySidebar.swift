@@ -56,7 +56,7 @@ struct LibrarySidebar: View {
                         Button {
                             selectedStemID = stem.id
                         } label: {
-                            Label(stem.name, systemImage: "waveform")
+                            Label(StemCatalog.localizedName(stem.name), systemImage: "waveform")
                         }
                         .accessibilityIdentifier(A11yID.Library.stemJump(stem.id))
                     }

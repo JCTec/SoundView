@@ -36,7 +36,7 @@ struct StemExportSheet: View {
 
             labeledGroup("Format") {
                 ForEach(StemExportFormat.allCases) { format in
-                    optionCapsule(format.title, isSelected: viewModel.format == format,
+                    optionCapsule("\(format.title)", isSelected: viewModel.format == format,
                                   id: format.rawValue) { viewModel.format = format }
                 }
             }
@@ -91,7 +91,7 @@ struct StemExportSheet: View {
 
     // MARK: - Building blocks
 
-    private func labeledGroup(_ label: String, @ViewBuilder content: () -> some View) -> some View {
+    private func labeledGroup(_ label: LocalizedStringResource, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: SVSpacing.sm) {
             Text(label).svHeadline()
             HStack(spacing: SVSpacing.sm) { content() }
@@ -100,7 +100,7 @@ struct StemExportSheet: View {
     }
 
     private func optionCapsule(
-        _ title: String, isSelected: Bool, id: String, action: @escaping () -> Void
+        _ title: LocalizedStringResource, isSelected: Bool, id: String, action: @escaping () -> Void
     ) -> some View {
         SVCapsuleButton(
             title: title,

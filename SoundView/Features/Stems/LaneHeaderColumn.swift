@@ -12,7 +12,7 @@ struct LaneHeaderColumn: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SVSpacing.xs) {
             HStack(spacing: SVSpacing.xs) {
-                Text(lane.name)
+                Text(lane.displayName)
                     .font(SVTypography.headline)
                     .foregroundStyle(color)
                     .lineLimit(1)

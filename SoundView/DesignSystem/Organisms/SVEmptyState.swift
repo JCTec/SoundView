@@ -3,8 +3,8 @@ import SwiftUI
 /// Icon + one sentence + one action. No illustrations of sadness.
 struct SVEmptyState: View {
     let systemImage: String
-    let message: String
-    var actionTitle: String?
+    let message: LocalizedStringResource
+    var actionTitle: LocalizedStringResource?
     var action: (() -> Void)?
 
     var body: some View {

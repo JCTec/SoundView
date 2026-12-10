@@ -8,19 +8,19 @@ struct SVDebugBadge: View {
 
     var body: some View {
         HStack(spacing: SVSpacing.xs) {
-            Text("DEBUG")
+            Text(verbatim: "DEBUG")
                 .font(SVTypography.caption.weight(.bold).monospaced())
                 .foregroundStyle(Color.sv.canvas)
                 .padding(.horizontal, SVSpacing.xs + 2)
                 .padding(.vertical, 2)
                 .background(Color.sv.edit, in: RoundedRectangle(cornerRadius: SVRadius.badge))
-            Text(label)
+            Text(verbatim: label)
                 .font(SVTypography.caption)
                 .foregroundStyle(Color.sv.textSecondary)
                 .lineLimit(1)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Debug: \(label)")
+        .accessibilityLabel(Text(verbatim: "Debug: \(label)"))
     }
 }
 

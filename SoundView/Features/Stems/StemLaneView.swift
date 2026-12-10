@@ -60,7 +60,7 @@ struct StemLaneView: View {
     private var inlineBody: some View {
         VStack(alignment: .leading, spacing: SVSpacing.xs) {
             HStack {
-                Text(lane.name)
+                Text(lane.displayName)
                     .font(SVTypography.headline)
                     .foregroundStyle(color)
                 if lane.isLowEnergy {
@@ -147,11 +147,7 @@ struct StemLaneView: View {
     }
 
     private var accessibilitySummary: String {
-        var parts = [lane.name, "volume \(Int(lane.volume * 100)) percent"]
-        if lane.isMuted { parts.append("muted") }
-        if lane.isSoloed { parts.append("soloed") }
-        if lane.isLowEnergy { parts.append("low energy") }
-        return parts.joined(separator: ", ")
+        lane.waveformAccessibilityValue(anySolo: anySolo)
     }
 }
 

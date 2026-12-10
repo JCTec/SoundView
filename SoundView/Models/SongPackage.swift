@@ -20,7 +20,7 @@ struct SongPackage: Identifiable, Equatable, Sendable {
             duration: 231,
             stemCount: 5,
             formatLabel: "WAV",
-            relativeDayLabel: "Today",
+            relativeDayLabel: String(localized: "Today"),
             stems: [
                 StemDescriptor(id: "v", name: "Vocals", index: 0),
                 StemDescriptor(id: "d", name: "Drums", index: 1),
@@ -36,7 +36,7 @@ struct SongPackage: Identifiable, Equatable, Sendable {
             duration: 127,
             stemCount: nil,
             formatLabel: "WAV · recorded",
-            relativeDayLabel: "Yesterday",
+            relativeDayLabel: String(localized: "Yesterday"),
             stems: [],
             separationProgress: nil
         )

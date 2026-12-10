@@ -38,7 +38,7 @@ struct StemDeskView: View {
         .accessibilityIdentifier(A11yID.Stem.desk)
         .sheet(item: $exportRequest) { request in
             StemExportSheet(
-                title: viewModel.song?.title ?? "Stems",
+                title: viewModel.song?.title ?? String(localized: "Stems"),
                 stems: request.stems,
                 initialSelection: request.selection
             )
@@ -152,7 +152,8 @@ struct StemDeskView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(song.title)
                     .svHeadline()
-                Text("\(song.stemCount ?? 0) stems · \(TimeFormatting.timecode(seconds: song.duration))")
+                Text("\(song.stemCount ?? 0) stems · \(TimeFormatting.timecode(seconds: song.duration))",
+                     comment: "Desk header: stem count, then song length")
                     .svCaption()
             }
             Spacer()

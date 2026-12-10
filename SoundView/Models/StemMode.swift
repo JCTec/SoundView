@@ -11,19 +11,19 @@ enum StemMode: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .two: "2 stems"
-        case .four: "4 stems"
-        case .six: "6 stems"
-        case .max: "Max"
+        case .two: String(localized: "2 stems")
+        case .four: String(localized: "4 stems")
+        case .six: String(localized: "6 stems")
+        case .max: String(localized: "Max", comment: "Stem mode: as many stems as possible")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .two: "Faster · simpler mix"
-        case .four: "Best quality"
-        case .six: "More detail · still strong quality"
-        case .max: "Everything possible · quality may drop"
+        case .two: String(localized: "Faster · simpler mix")
+        case .four: String(localized: "Best quality")
+        case .six: String(localized: "More detail · still strong quality")
+        case .max: String(localized: "Everything possible · quality may drop")
         }
     }
 

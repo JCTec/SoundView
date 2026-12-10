@@ -29,8 +29,8 @@ enum StemExportError: Error, LocalizedError, Sendable {
 
     var errorDescription: String? {
         switch self {
-        case .noStems: return "There are no stems to export yet."
-        case .nothingSelected: return "Pick at least one stem to export."
+        case .noStems: return String(localized: "There are no stems to export yet.")
+        case .nothingSelected: return String(localized: "Pick at least one stem to export.")
         }
     }
 }

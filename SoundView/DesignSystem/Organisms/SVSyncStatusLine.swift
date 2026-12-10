@@ -23,17 +23,20 @@ enum SyncStatus: Equatable, Sendable {
     var sentence: String {
         switch self {
         case .syncedWithiCloud:
-            return "Synced with iCloud"
+            return String(localized: "Synced with iCloud")
         case .uploading:
-            return "Uploading to iCloud…"
+            return String(localized: "Uploading to iCloud…")
         case .offline:
-            return "Changes will sync when you're back online"
+            return String(localized: "Changes will sync when you're back online")
         case .onThisDevice:
             // Device-aware: "On this iPhone / iPad / Mac" — never wrong on iPad.
             return DeviceKind.localStorageSentence
         case .separating(let progress):
-            let percent = Int((progress * 100).rounded())
-            return "Separating · \(percent)%"
+            let percent = progress.formatted(.percent.precision(.fractionLength(0)))
+            return String(
+                localized: "Separating · \(percent)",
+                comment: "Library row status; the argument is a percentage"
+            )
         }
     }
 }

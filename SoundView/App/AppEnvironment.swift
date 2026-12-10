@@ -10,7 +10,7 @@ final class AppEnvironment {
     let modelCatalog: any ModelCataloging
     let stemMixer: StemMixer
     /// Human storage sentence for Settings (“SoundView in iCloud Drive”).
-    private(set) var storageDisplaySentence: String = "SoundView in iCloud Drive"
+    private(set) var storageDisplaySentence = String(localized: "SoundView in iCloud Drive")
     private(set) var syncStatus: SyncStatus = .syncedWithiCloud
 
     init(fileStore: (any FileStoreProtocol)? = nil) {

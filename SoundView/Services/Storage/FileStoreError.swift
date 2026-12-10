@@ -12,16 +12,17 @@ enum FileStoreError: Error, Equatable, LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .rootNotDirectory(let name):
-            return "Storage location “\(name)” is not a folder."
+            return String(localized: "Storage location “\(name)” is not a folder.")
         case .packageNotFound(let id):
-            return "Song package “\(id)” was not found."
+            return String(localized: "Song package “\(id)” was not found.")
         case .invalidManifest(let detail):
-            return "Package manifest is invalid: \(detail)"
+            return String(localized: "Package manifest is invalid: \(detail)")
         case .unreadableAudio(let name):
-            return "Could not read audio from “\(name)”."
+            return String(localized: "Could not read audio from “\(name)”.")
         case .securityScopedAccessDenied:
-            return "Permission to read the selected file was denied."
+            return String(localized: "Permission to read the selected file was denied.")
         case .ioFailed(let detail):
+            // Low-level diagnostic from the audio/file layer; kept in English.
             return detail
         }
     }
