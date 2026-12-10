@@ -24,7 +24,7 @@ final class AppEnvironment {
         let store: any FileStoreProtocol
         if let fileStore {
             store = fileStore
-        } else if ProcessInfo.processInfo.arguments.contains("-previewLibrary") {
+        } else if LaunchArguments.usesPreviewLibrary {
             store = PreviewFileStore()
         } else if let production = try? FileStore() {
             store = production

@@ -26,7 +26,9 @@ struct LibrarySidebar: View {
             Section {
                 SVSyncStatusLine(status: viewModel.syncStatus)
                 #if DEBUG
-                SVDebugBadge(label: "real Demucs stems")
+                if LaunchArguments.showsDebugBadges {
+                    SVDebugBadge(label: ModelCatalog.debugStatusLine)
+                }
                 #endif
             }
 
@@ -66,7 +68,7 @@ struct LibrarySidebar: View {
         .navigationTitle("Library")
         .accessibilityIdentifier(A11yID.Library.sidebar)
         .safeAreaInset(edge: .bottom) {
-            HStack(spacing: SVSpacing.sm) {
+            SVAdaptiveStack(spacing: SVSpacing.sm) {
                 SVCapsuleButton(
                     title: "Import",
                     systemImage: "square.and.arrow.down",
@@ -130,8 +132,9 @@ struct LibrarySidebar: View {
         viewModel.songs.first { $0.id == selectedSongID }
     }
 
+    /// One column at accessibility sizes, so long titles wrap by word.
     private func songRow(_ song: SongPackage) -> some View {
-        HStack {
+        SVAdaptiveStack(spacing: SVSpacing.sm, columnAlignment: .leading) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(song.title)
                     .svHeadline()
@@ -145,7 +148,7 @@ struct LibrarySidebar: View {
                         .svCaption()
                 }
             }
-            Spacer()
+            Spacer(minLength: 0)
             if let count = song.stemCount {
                 SVStemBadge(count: count)
             } else {

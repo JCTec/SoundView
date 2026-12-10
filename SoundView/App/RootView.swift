@@ -7,6 +7,25 @@ struct RootView: View {
 
     var body: some View {
         Group {
+            #if DEBUG
+            if LaunchArguments.showsDesignCatalog {
+                // Screenshot review of every DS tier (ScreenshotReviewTests).
+                DesignSystemCatalog()
+                    .accessibilityIdentifier(A11yID.Root.designCatalog)
+            } else {
+                appRoot
+            }
+            #else
+            appRoot
+            #endif
+        }
+        .background(Color.sv.canvas.ignoresSafeArea())
+        .environment(\.appEnvironment, environment)
+    }
+
+    @ViewBuilder
+    private var appRoot: some View {
+        Group {
             if sizeClass == .compact {
                 CompactRootView()
                     .accessibilityIdentifier(A11yID.Root.compactStack)
@@ -15,8 +34,6 @@ struct RootView: View {
                     .accessibilityIdentifier(A11yID.Root.splitDesk)
             }
         }
-        .background(Color.sv.canvas.ignoresSafeArea())
-        .environment(\.appEnvironment, environment)
     }
 }
 
@@ -31,7 +48,7 @@ struct CompactRootView: View {
 
 /// iPad / Mac: NavigationSplitView library + desk.
 struct DeskRootView: View {
-    @State private var selectedSongID: String?
+    @State private var selectedSongID: String? = LaunchArguments.initialSongID
     @State private var selectedStemID: String?
 
     var body: some View {

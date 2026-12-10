@@ -29,8 +29,11 @@ struct SVCapsuleButton: View {
                 Text(title)
                     .font(SVTypography.headline)
             }
+            .multilineTextAlignment(.center)
+            .padding(.vertical, SVSpacing.xs)
             .frame(maxWidth: isFullWidth ? .infinity : nil)
-            .frame(height: SVSpacing.primaryCTAHeight)
+            // Minimum, not fixed: at large Dynamic Type sizes the label grows.
+            .frame(minHeight: SVSpacing.primaryCTAHeight)
             .padding(.horizontal, SVSpacing.lg)
             .foregroundStyle(foreground)
             .background(background, in: Capsule())

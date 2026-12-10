@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Every design-system tier on one screen — the taste checkpoint.
-/// Preview this (dark + XXXL) before shipping any visual change; snapshot-tested
-/// in Phase 4. Not shipped in release UI; it's a developer surface.
+/// Preview this (dark + AX5) before shipping any visual change.
+/// `ScreenshotReviewTests.testCaptureCatalogAtLargestDynamicType` captures it at
+/// AX5 (DEBUG `-designCatalog`). Not reachable from release UI.
 struct DesignSystemCatalog: View {
     @State private var volume: Float = 0.7
 
@@ -10,7 +11,7 @@ struct DesignSystemCatalog: View {
         ScrollView {
             VStack(alignment: .leading, spacing: SVSpacing.xl) {
                 section("Atoms — Palette") {
-                    HStack(spacing: SVSpacing.sm) {
+                    SVAdaptiveStack(spacing: SVSpacing.sm) {
                         swatch("Pine 950", .sv.canvas)
                         swatch("Pine 900", .sv.surface)
                         swatch("Fern", .sv.accent)
@@ -31,18 +32,18 @@ struct DesignSystemCatalog: View {
 
                 section("Molecules") {
                     VStack(alignment: .leading, spacing: SVSpacing.md) {
-                        HStack(spacing: SVSpacing.md) {
+                        SVAdaptiveStack(spacing: SVSpacing.md) {
                             SVCapsuleButton(title: "Import", systemImage: "square.and.arrow.down") {}
                             SVCapsuleButton(title: "Record", systemImage: "mic.fill", style: .secondary) {}
                         }
-                        HStack(spacing: SVSpacing.lg) {
+                        SVAdaptiveStack(spacing: SVSpacing.lg) {
                             SVMuteSoloButtons(isMuted: true, isSoloed: false, onMute: {}, onSolo: {})
                             SVMuteSoloButtons(isMuted: false, isSoloed: true, onMute: {}, onSolo: {})
                             SVStemBadge(count: 5)
                         }
                         SVVolumeSlider(volume: $volume, tint: LaneColorMath.color(forStemIndex: 2))
                             .frame(width: 200)
-                        HStack(spacing: SVSpacing.md) {
+                        SVAdaptiveStack(spacing: SVSpacing.md) {
                             SVDebugBadge(label: "catalog sample")
                             SVReturnToPlayheadChip {}
                         }
@@ -104,6 +105,7 @@ struct DesignSystemCatalog: View {
             Text(name)
                 .font(SVTypography.caption)
                 .foregroundStyle(Color.sv.textSecondary)
+                .fixedSize()
         }
     }
 
@@ -120,7 +122,7 @@ struct DesignSystemCatalog: View {
     DesignSystemCatalog()
 }
 
-#Preview("Catalog · XXXL") {
+#Preview("Catalog · AX5") {
     DesignSystemCatalog()
-        .environment(\.dynamicTypeSize, .accessibility3)
+        .environment(\.dynamicTypeSize, .accessibility5)
 }

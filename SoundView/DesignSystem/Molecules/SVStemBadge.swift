@@ -7,6 +7,8 @@ struct SVStemBadge: View {
     var body: some View {
         Text("\(count) stems")
             .font(SVTypography.caption.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize()
             .foregroundStyle(Color.sv.canvas)
             .padding(.horizontal, SVSpacing.sm)
             .padding(.vertical, SVSpacing.xs)

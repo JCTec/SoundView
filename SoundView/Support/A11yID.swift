@@ -5,6 +5,7 @@ enum A11yID {
     enum Root {
         static let compactStack = "root.compactStack"
         static let splitDesk = "root.splitDesk"
+        static let designCatalog = "root.designCatalog"
     }
 
     enum Library {

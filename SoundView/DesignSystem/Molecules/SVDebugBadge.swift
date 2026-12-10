@@ -10,6 +10,7 @@ struct SVDebugBadge: View {
         HStack(spacing: SVSpacing.xs) {
             Text(verbatim: "DEBUG")
                 .font(SVTypography.caption.weight(.bold).monospaced())
+                .fixedSize()
                 .foregroundStyle(Color.sv.canvas)
                 .padding(.horizontal, SVSpacing.xs + 2)
                 .padding(.vertical, 2)

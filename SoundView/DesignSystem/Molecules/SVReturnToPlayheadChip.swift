@@ -13,7 +13,9 @@ struct SVReturnToPlayheadChip: View {
                     .font(.caption.weight(.semibold))
                 Text("Playhead")
                     .font(SVTypography.caption.weight(.medium))
+                    .lineLimit(1)
             }
+            .fixedSize()
             .foregroundStyle(Color.sv.canvas)
             .padding(.horizontal, SVSpacing.md)
             .padding(.vertical, SVSpacing.sm)

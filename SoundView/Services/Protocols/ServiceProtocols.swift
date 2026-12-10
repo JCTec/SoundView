@@ -136,7 +136,9 @@ actor PreviewFileStore: FileStoreProtocol {
         throw FileStoreError.packageNotFound(id)
     }
 
+    /// Synthesized stems (`PreviewStemSynth`), so the stem view draws real waveforms.
     func stemAudioURLs(id: String) async throws -> [(id: String, url: URL)] {
-        []
+        guard let song = songs.first(where: { $0.id == id }), !song.stems.isEmpty else { return [] }
+        return try PreviewStemSynth.stemURLs(for: song)
     }
 }
