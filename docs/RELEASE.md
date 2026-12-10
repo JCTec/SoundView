@@ -42,8 +42,8 @@ Store. A commercial release would require swapping in a permissively-licensed en
 - [x] Privacy (About): separation, mixing and export run on device; nothing is sent
   to any server of ours; the library lives in the user's own iCloud Drive when iCloud
   is on, otherwise locally
-- [ ] App icon artwork (owner)
-- [ ] Screenshots
+- [ ] App icon artwork (owner). A generated placeholder is in place (`scripts/generate_app_icon.swift`)
+- [x] Screenshots: `make marketing-screens` (docs/SCREENSHOTS.md)
 - [ ] On-device run on a real iPhone (measure runtime + peak RAM)
 
 ## Sequence (done)

@@ -784,3 +784,35 @@ make test-mac: ✔ Swift Testing 79 tests in 22 suites, 0 failures
 swiftlint lint: 0 errors, 3 pre-existing warnings (was 4)
 Device pass:   not yet run; script in docs/ACCESSIBILITY.md
 ```
+
+---
+
+## Marketing assets pipeline (ported from Dyslexify) · 2026-12-10
+
+Branch `chore/marketing-assets`. This adds marketing screenshots, Instagram posts and
+README art, generated from the real app. Scope is **marketing only**. SoundView
+stays off the App Store (CC-BY-NC weights). Images use the App Store's sizes,
+but nothing authenticates or uploads.
+
+- **Capture.** fastlane `snapshot` runs `AppStoreScreenshotUITests` on the
+  iPhone 17 Pro Max (6.9"), iPhone 11 Pro Max (6.5") and iPad Pro 13-inch (M5),
+  with the status bar pinned. Screens: library, mixer (Vocals soloed, 1:15),
+  separating, export. fastlane is dev tooling only (Gemfile, `vendor/bundle`,
+  Homebrew Ruby). The app doesn't depend on it, and `make test-ui` and CI skip
+  the class.
+- **Showcase state.** `-showcaseSeparation` injects `ShowcaseSeparator`, which
+  holds at 62% with two stems found, so the separation frame is deterministic.
+- **Render.** Dyslexify's AppKit renderer is ported as
+  `scripts/generate_marketing_assets.swift` and driven by
+  `Marketing/copy.json`. Its hairline is white because SoundView's captures are
+  dark. It degrades without an icon.
+- **Icon.** `scripts/generate_app_icon.swift` draws a placeholder: five
+  lane-colour stem bars on Pine. It's an opaque 1024 px icon for iOS and
+  rounded tiles from 16 to 1024 px for macOS, written to
+  `SoundView/Resources/Assets.xcassets`.
+- **Fastfile change from Dyslexify.** `prepare_simulators` picks the newest
+  runtime that *supports each device type*. iOS 27.1 dropped the iPhone 11 Pro
+  Max, so it's created on 27.0.
+- **Bug found.** No test had ever opened the export sheet. Its identifier was
+  pushed onto every child, so `stem.exportSheet` matched no element. It's now a
+  `.contain` container, the same fix as the stem screens.

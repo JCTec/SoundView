@@ -1,5 +1,9 @@
 # SoundView
 
+<p align="center">
+  <img src="docs/assets/hero.png" alt="SoundView: every song, in stems. iPhone, iPad and Mac." width="900">
+</p>
+
 **Split any song into vocals, drums, bass and the rest, on your iPhone, iPad or Mac, with Meta's Demucs running on device through Core ML.**
 
 [![CI](https://github.com/JCTec/SoundView/actions/workflows/ci.yml/badge.svg)](https://github.com/JCTec/SoundView/actions/workflows/ci.yml)
@@ -178,9 +182,18 @@ Full attribution is in [NOTICE.md](NOTICE.md) and on the app's About screen.
 
 | Not ready yet |
 |---------------|
-| App icon artwork |
+| App icon artwork (a generated placeholder ships for now: `make app-icon`) |
 | Runtime and peak memory measured on a real iPhone |
 | Models release asset (`models-v1`) published |
+
+## Marketing assets
+
+Captioned screenshots for every device size, Instagram posts and the hero above
+are generated from the real app: fastlane `snapshot` captures them on three
+simulators, and an AppKit script adds the captions from `Marketing/copy.json`.
+Run `make marketing-screens` to capture and render, or `make marketing` to
+re-render only. See [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). The images use
+App Store sizes, but SoundView isn't distributed there.
 
 ## Repository layout
 

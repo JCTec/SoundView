@@ -1,5 +1,9 @@
 # Screenshots
 
+These are **review** captures, for checking UI changes. Marketing images (captioned,
+every device size, Instagram, the README hero) come from a separate pipeline:
+see [`docs/SCREENSHOTS.md`](../SCREENSHOTS.md).
+
 Review captures of SoundView. 03–07 come from `ScreenshotReviewTests` running
 against the preview library (`-previewLibrary`): sample packages whose stems
 are synthesized tones and noise (`PreviewStemSynth`), so the waveforms are drawn
