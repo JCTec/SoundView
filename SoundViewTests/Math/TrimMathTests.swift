@@ -1,16 +1,16 @@
-import XCTest
 @testable import SoundView
+import Testing
 
-final class TrimMathTests: XCTestCase {
-    func testSwapsInvertedHandles() {
+struct TrimMathTests {
+    @Test func swapsInvertedHandles() {
         let range = TrimMath.normalized(start: 10, end: 2, mediaDuration: 20)
-        XCTAssertEqual(range.start, 2, accuracy: 0.0001)
-        XCTAssertEqual(range.end, 10, accuracy: 0.0001)
+        #expect(abs(range.start - 2) <= 0.0001)
+        #expect(abs(range.end - 10) <= 0.0001)
     }
 
-    func testClampsToMedia() {
+    @Test func clampsToMedia() {
         let range = TrimMath.normalized(start: -5, end: 100, mediaDuration: 50)
-        XCTAssertEqual(range.start, 0, accuracy: 0.0001)
-        XCTAssertEqual(range.end, 50, accuracy: 0.0001)
+        #expect(abs(range.start) <= 0.0001)
+        #expect(abs(range.end - 50) <= 0.0001)
     }
 }

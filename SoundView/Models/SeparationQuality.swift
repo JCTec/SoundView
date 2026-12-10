@@ -10,7 +10,7 @@ enum SeparationQuality: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .studio: return "Studio"
+        case .studio: return String(localized: "Studio", comment: "Separation quality tier")
         }
     }
 
@@ -18,7 +18,7 @@ enum SeparationQuality: String, CaseIterable, Identifiable, Sendable {
     var subtitle: String {
         switch self {
         case .studio:
-            return "On this device · best quality."
+            return String(localized: "On this device · best quality.")
         }
     }
 

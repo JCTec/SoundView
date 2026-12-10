@@ -11,7 +11,7 @@ struct SoundViewApp: App {
                 .preferredColorScheme(.dark)
                 .task {
                     // Logging is configured in AppEnvironment.init (composition root).
-                    // Real package on disk (DEBUG) so library testing uses Idilio, not empty demo lists.
+                    // DEBUG: import the demo song from Fixtures/DemoSong/, when one was added.
                     await environment.seedDevelopmentLibraryIfNeeded()
                     await environment.refreshStorageStatus()
                 }
@@ -53,7 +53,7 @@ struct MenuCommands: Commands {
 }
 
 /// macOS Settings hosts the credits + privacy surface (the Demucs attribution
-/// and the "audio never leaves this device" promise live in `AboutView`).
+/// and the privacy statement live in `AboutView`).
 struct SettingsPlaceholderView: View {
     @Bindable var environment: AppEnvironment
 

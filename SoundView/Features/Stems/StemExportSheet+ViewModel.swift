@@ -30,9 +30,9 @@ extension StemExportSheet {
         var headline: String {
             if case .pickedStems(let ids) = selection, let id = ids.first,
                let stem = stems.first(where: { $0.id == id }) {
-                return stem.name
+                return StemCatalog.localizedName(stem.name)
             }
-            return title.isEmpty ? "Stems" : title
+            return title.isEmpty ? String(localized: "Stems") : title
         }
 
         func export() {
@@ -52,7 +52,7 @@ extension StemExportSheet {
                         }
                     }
                 } catch is CancellationError {
-                    self?.errorMessage = "Cancelled"
+                    self?.errorMessage = String(localized: "Cancelled")
                 } catch {
                     self?.errorMessage = error.localizedDescription
                 }

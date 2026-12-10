@@ -62,7 +62,8 @@ struct LibraryViewRobot {
     @discardableResult
     func tapSong(id: String) -> Self {
         let row = app.buttons[UITestIDs.Library.row(id)]
-        let desc = app.descendants(matching: .any)[UITestIDs.Library.row(id)]
+        // iPad's sidebar List gives the cell and its content the same identifier.
+        let desc = app.descendants(matching: .any)[UITestIDs.Library.row(id)].firstMatch
         let target = row.exists ? row : desc
         XCTAssertTrue(target.waitForExistence(timeout: 8), "Song row \(id) missing")
         target.tap()

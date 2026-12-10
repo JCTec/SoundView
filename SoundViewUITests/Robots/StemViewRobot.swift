@@ -59,4 +59,43 @@ struct StemViewRobot {
         XCTAssertTrue(share.waitForExistence(timeout: timeout), "Share affordance never appeared")
         return self
     }
+
+    // MARK: - Lanes
+
+    /// The lane's waveform, a single VoiceOver element whose value reads
+    /// "<stem>, <soloed | muted | …>, level <n>%".
+    func waveform(laneID: String) -> XCUIElement {
+        app.descendants(matching: .any)[UITestIDs.Stem.laneWave(laneID)].firstMatch
+    }
+
+    @discardableResult
+    func assertWaveformValue(laneID: String, contains fragments: [String], timeout: TimeInterval = 5) -> Self {
+        let wave = waveform(laneID: laneID)
+        XCTAssertTrue(wave.waitForExistence(timeout: timeout), "Waveform for lane \(laneID) missing")
+        let value = wave.value as? String ?? ""
+        for fragment in fragments {
+            XCTAssertTrue(value.contains(fragment), "Waveform value \"\(value)\" lacks \"\(fragment)\"")
+        }
+        return self
+    }
+
+    @discardableResult
+    func tapSolo(laneID: String) -> Self {
+        tapLaneButton(UITestIDs.Stem.solo, laneID: laneID)
+    }
+
+    @discardableResult
+    func tapMute(laneID: String) -> Self {
+        tapLaneButton(UITestIDs.Stem.mute, laneID: laneID)
+    }
+
+    /// Mute/solo identifiers repeat per lane, so scope the query to the lane.
+    private func tapLaneButton(_ identifier: String, laneID: String) -> Self {
+        let lane = app.descendants(matching: .any)[UITestIDs.Stem.lane(laneID)].firstMatch
+        XCTAssertTrue(lane.waitForExistence(timeout: 5), "Lane \(laneID) missing")
+        let button = lane.buttons[identifier].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "\(identifier) button missing in lane \(laneID)")
+        button.tap()
+        return self
+    }
 }

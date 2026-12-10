@@ -11,6 +11,9 @@ struct StemLaneState: Identifiable, Equatable, Sendable {
     var isSoloed: Bool
     var isLowEnergy: Bool
     var waveform: WaveformTiers
+
+    /// `name` in the user's language; `name` itself stays canonical for export.
+    var displayName: String { StemCatalog.localizedName(name) }
 }
 
 /// The one player for a song: lanes, mix state, transport clock, and the shared

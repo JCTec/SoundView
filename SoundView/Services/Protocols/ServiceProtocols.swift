@@ -55,10 +55,11 @@ protocol StemMixing: Sendable {
 // MARK: - Preview / mock
 
 /// Preview store for DesignSystem-first development and SwiftUI previews.
-final class PreviewFileStore: FileStoreProtocol, @unchecked Sendable {
+/// An actor, because imports and deletes mutate its in-memory song list.
+actor PreviewFileStore: FileStoreProtocol {
     private var songs: [SongPackage]
-    var syncStatus: SyncStatus
-    var storageSentence: String
+    private let syncStatus: SyncStatus
+    private let storageSentence: String
 
     init(
         songs: [SongPackage] = SongPackage.samples,
@@ -85,7 +86,7 @@ final class PreviewFileStore: FileStoreProtocol, @unchecked Sendable {
             duration: 0,
             stemCount: nil,
             formatLabel: url.pathExtension.uppercased(),
-            relativeDayLabel: "Today",
+            relativeDayLabel: String(localized: "Today"),
             stems: [],
             separationProgress: nil
         )
@@ -135,7 +136,9 @@ final class PreviewFileStore: FileStoreProtocol, @unchecked Sendable {
         throw FileStoreError.packageNotFound(id)
     }
 
+    /// Synthesized stems (`PreviewStemSynth`), so the stem view draws real waveforms.
     func stemAudioURLs(id: String) async throws -> [(id: String, url: URL)] {
-        []
+        guard let song = songs.first(where: { $0.id == id }), !song.stems.isEmpty else { return [] }
+        return try PreviewStemSynth.stemURLs(for: song)
     }
 }

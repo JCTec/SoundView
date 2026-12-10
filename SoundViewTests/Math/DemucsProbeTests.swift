@@ -1,20 +1,19 @@
 import CoreML
+import Foundation
 @testable import SoundView
-import XCTest
+import Testing
 
 /// Cross-checks Swift's `DemucsSpec` against torch ground truth (tools/spec_probe.py).
 /// Reads the exact same samples torch used and dumps Swift's spectrum so the two
 /// can be SNR-compared — the seam the Python parity gate never exercised.
 /// Enabled only when `PROBE_DIR` points at the probe interchange directory.
-final class DemucsProbeTests: XCTestCase {
-    /// The interchange dir written by `tools/spec_probe.py`. Off by default; set
-    /// `PROBE_DIR` to re-run the torch cross-check. See docs/COREML.md.
+@Suite(.enabled(
+    if: ProbeEnvironment.directory != nil,
+    "Set PROBE_DIR (run tools/spec_probe.py) to enable the probe."
+))
+struct DemucsProbeTests {
     private func probeDir() throws -> URL {
-        guard let path = ProcessInfo.processInfo.environment["PROBE_DIR"],
-              FileManager.default.fileExists(atPath: path + "/probe_x.f32") else {
-            throw XCTSkip("Set PROBE_DIR (run tools/spec_probe.py) to enable the probe.")
-        }
-        return URL(fileURLWithPath: path)
+        try #require(ProbeEnvironment.directory)
     }
 
     private func readF32(_ url: URL) throws -> [Float] {
@@ -27,13 +26,16 @@ final class DemucsProbeTests: XCTestCase {
         try copy.withUnsafeBytes { try Data($0).write(to: url) }
     }
 
-    func testDumpSwiftSpec() throws {
+    @Test func dumpSwiftSpec() throws {
         let dir = try probeDir()
         let x = try readF32(dir.appendingPathComponent("probe_x.f32"))
         let segment = 343_980, channels = 2
-        XCTAssertEqual(x.count, segment * channels)
+        #expect(x.count == segment * channels)
 
-        guard let spec = DemucsSpec() else { return XCTFail("DemucsSpec init") }
+        guard let spec = DemucsSpec() else {
+            Issue.record("DemucsSpec init")
+            return
+        }
         var out: [Float] = []
         out.reserveCapacity(channels * 2 * spec.bins * spec.frames)
         for channel in 0..<channels {
@@ -48,12 +50,15 @@ final class DemucsProbeTests: XCTestCase {
 
     /// Runs one Core ML model directly (drums) on the synthetic mix and dumps its
     /// raw `spec_stem` + `wave_stem` — isolates the model runtime from DemucsSpec.
-    func testDumpModelOutput() throws {
-        try XCTSkipUnless(CoreMLDemucsBackend.isModelBundled, "models not bundled")
+    @Test(.enabled(if: CoreMLDemucsBackend.isModelBundled, "models not bundled"))
+    func dumpModelOutput() throws {
         let dir = try probeDir()
         let x = try readF32(dir.appendingPathComponent("probe_x.f32"))
         let segment = 343_980, channels = 2
-        guard let spec = DemucsSpec() else { return XCTFail("DemucsSpec") }
+        guard let spec = DemucsSpec() else {
+            Issue.record("DemucsSpec")
+            return
+        }
         let bins = spec.bins, frames = spec.frames, planeSize = bins * frames
 
         // Build mix + spec inputs exactly like the backend does.
@@ -75,14 +80,16 @@ final class DemucsProbeTests: XCTestCase {
         let config = MLModelConfiguration()
         config.computeUnits = .cpuOnly
         guard let url = Bundle.main.url(forResource: "htdemucs_ft_drums", withExtension: "mlmodelc") else {
-            return XCTFail("drums model not in bundle")
+            Issue.record("drums model not in bundle")
+            return
         }
         let model = try MLModel(contentsOf: url, configuration: config)
         let input = try MLDictionaryFeatureProvider(dictionary: ["mix": mix, "spec": specArr])
         let out = try model.prediction(from: input)
         guard let specStem = out.featureValue(for: "spec_stem")?.multiArrayValue,
               let waveStem = out.featureValue(for: "wave_stem")?.multiArrayValue else {
-            return XCTFail("outputs: \(out.featureNames)")
+            Issue.record("outputs: \(out.featureNames)")
+            return
         }
         // The exact values the backend's reconstruct() consumes.
         try writeF32(try specStem.floatValues(),
@@ -106,15 +113,18 @@ final class DemucsProbeTests: XCTestCase {
     /// Invert torch's own spectra with Swift's `inverse` — isolates the iSTFT.
     /// Reads torch [2C, bins, frames] (channel order c0r,c0i,c1r,c1i) and writes
     /// Swift inverse [C, segment] for both the mixture spec and a masked spec.
-    func testDumpSwiftInverse() throws {
+    @Test func dumpSwiftInverse() throws {
         let dir = try probeDir()
         let channels = 2
-        guard let spec = DemucsSpec() else { return XCTFail("DemucsSpec init") }
+        guard let spec = DemucsSpec() else {
+            Issue.record("DemucsSpec init")
+            return
+        }
         let planeSize = spec.bins * spec.frames
 
         func invert(_ file: String) throws -> [Float] {
             let flat = try readF32(dir.appendingPathComponent(file))
-            XCTAssertEqual(flat.count, channels * 2 * planeSize)
+            #expect(flat.count == channels * 2 * planeSize)
             var out: [Float] = []
             for channel in 0..<channels {
                 let rBase = (channel * 2) * planeSize
@@ -137,12 +147,15 @@ final class DemucsProbeTests: XCTestCase {
 
     /// Full Swift pipeline (backend + Core ML models + iSTFT + OLA) on the same
     /// synthetic mix, dumped as [S, C, segment] in manifest source order.
-    func testDumpSwiftStems() async throws {
-        try XCTSkipUnless(CoreMLDemucsBackend.isModelBundled, "Demucs models not bundled")
+    @Test(.enabled(if: CoreMLDemucsBackend.isModelBundled, "Demucs models not bundled"))
+    func dumpSwiftStems() async throws {
         let dir = try probeDir()
         let x = try readF32(dir.appendingPathComponent("probe_x.f32"))
         let segment = 343_980, channels = 2, sampleRate = 44_100.0
-        guard let manifest = DemucsManifest.bundled() else { return XCTFail("manifest") }
+        guard let manifest = DemucsManifest.bundled() else {
+            Issue.record("manifest")
+            return
+        }
 
         // Write the exact samples as a canonical WAV for the backend to load.
         var interleaved = [Float](repeating: 0, count: segment * channels)
@@ -166,7 +179,10 @@ final class DemucsProbeTests: XCTestCase {
 
         var out: [Float] = []
         for key in manifest.sources {
-            guard let url = byKey[key] else { return XCTFail("missing stem \(key)") }
+            guard let url = byKey[key] else {
+                Issue.record("missing stem \(key)")
+                return
+            }
             let stem = try AudioFileIO.loadPCM(from: url)  // interleaved [C]
             var planar = [Float](repeating: 0, count: segment * channels)
             for frame in 0..<min(segment, stem.frameCount) {
@@ -179,5 +195,19 @@ final class DemucsProbeTests: XCTestCase {
         }
         try writeF32(out, to: dir.appendingPathComponent("probe_swift_stems.f32"))
         print("[probe] wrote swift stems: \(out.count) floats, order=\(manifest.sources)")
+    }
+}
+
+/// Lives outside the suite so its `@Suite` trait can reference it without a
+/// circular macro reference.
+private enum ProbeEnvironment {
+    /// The interchange dir written by `tools/spec_probe.py`. Off by default; set
+    /// `PROBE_DIR` to re-run the torch cross-check. See docs/COREML.md.
+    static var directory: URL? {
+        guard let path = ProcessInfo.processInfo.environment["PROBE_DIR"],
+              FileManager.default.fileExists(atPath: path + "/probe_x.f32") else {
+            return nil
+        }
+        return URL(fileURLWithPath: path)
     }
 }

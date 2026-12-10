@@ -6,7 +6,7 @@ PROJECT := SoundView.xcodeproj
 # Xcode versions / CI runners) instead of hardcoding a device name.
 PICK_SIM := xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x.get('isAvailable') and 'iPhone' in x['name']))"
 
-.PHONY: help bootstrap generate models lint build test open release-models clean
+.PHONY: help bootstrap generate models fixture lint build build-mac test test-ui test-mac screenshots open release-models clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -32,6 +32,27 @@ test: generate ## Run the unit + integration test suite
 	@UDID=$$($(PICK_SIM)); echo "Simulator: $$UDID"; \
 	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) \
 		-destination "id=$$UDID" -only-testing:SoundViewTests CODE_SIGNING_ALLOWED=NO
+
+test-ui: generate ## Run the Robot-pattern UI tests on an iPhone simulator
+	@UDID=$$($(PICK_SIM)); echo "Simulator: $$UDID"; \
+	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) \
+		-destination "id=$$UDID" -only-testing:SoundViewUITests CODE_SIGNING_ALLOWED=NO
+
+build-mac: generate ## Build the native macOS app
+	xcodebuild build -project $(PROJECT) -scheme $(SCHEME) \
+		-destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+
+test-mac: generate ## Run the unit + integration suite on macOS
+	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) \
+		-destination 'platform=macOS' -only-testing:SoundViewTests CODE_SIGNING_ALLOWED=NO
+
+screenshots: generate ## Capture iPhone review shots into /tmp/soundview-shots (docs/screenshots)
+	@UDID=$$($(PICK_SIM)); echo "Simulator: $$UDID"; \
+	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -destination "id=$$UDID" \
+		-only-testing:SoundViewUITests/ScreenshotReviewTests CODE_SIGNING_ALLOWED=NO
+
+fixture: ## Regenerate the synthetic unit-test clip (Fixtures/Audio)
+	python3 tools/make_test_fixture.py
 
 open: generate ## Open the project in Xcode
 	open $(PROJECT)

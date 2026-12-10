@@ -9,7 +9,9 @@ struct SVCapsuleButton: View {
         case edit
     }
 
-    let title: String
+    /// Localized via the String Catalog; its `key` doubles as the default
+    /// accessibility identifier, so identifiers don't change with the language.
+    let title: LocalizedStringResource
     var systemImage: String?
     var style: Style = .primary
     var isEnabled: Bool = true
@@ -27,8 +29,11 @@ struct SVCapsuleButton: View {
                 Text(title)
                     .font(SVTypography.headline)
             }
+            .multilineTextAlignment(.center)
+            .padding(.vertical, SVSpacing.xs)
             .frame(maxWidth: isFullWidth ? .infinity : nil)
-            .frame(height: SVSpacing.primaryCTAHeight)
+            // Minimum, not fixed: at large Dynamic Type sizes the label grows.
+            .frame(minHeight: SVSpacing.primaryCTAHeight)
             .padding(.horizontal, SVSpacing.lg)
             .foregroundStyle(foreground)
             .background(background, in: Capsule())
@@ -38,8 +43,8 @@ struct SVCapsuleButton: View {
         .disabled(!isEnabled)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(title)
-        .accessibilityIdentifier(accessibilityID ?? title)
+        .accessibilityLabel(Text(title))
+        .accessibilityIdentifier(accessibilityID ?? title.key)
     }
 
     private var foreground: Color {

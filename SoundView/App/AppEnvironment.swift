@@ -10,7 +10,7 @@ final class AppEnvironment {
     let modelCatalog: any ModelCataloging
     let stemMixer: StemMixer
     /// Human storage sentence for Settings (“SoundView in iCloud Drive”).
-    private(set) var storageDisplaySentence: String = "SoundView in iCloud Drive"
+    private(set) var storageDisplaySentence = String(localized: "SoundView in iCloud Drive")
     private(set) var syncStatus: SyncStatus = .syncedWithiCloud
 
     init(fileStore: (any FileStoreProtocol)? = nil) {
@@ -24,7 +24,7 @@ final class AppEnvironment {
         let store: any FileStoreProtocol
         if let fileStore {
             store = fileStore
-        } else if ProcessInfo.processInfo.arguments.contains("-previewLibrary") {
+        } else if LaunchArguments.usesPreviewLibrary {
             store = PreviewFileStore()
         } else if let production = try? FileStore() {
             store = production
@@ -45,14 +45,15 @@ final class AppEnvironment {
         syncStatus = await fileStore.currentSyncStatus()
     }
 
-    /// DEBUG only: import bundled `Idilio.mp3` into the real FileStore when missing.
+    /// DEBUG only: import the demo song (if one was added) into the real FileStore.
     func seedDevelopmentLibraryIfNeeded() async {
         await DevelopmentLibrarySeeder.seedIfNeeded(using: fileStore)
     }
 }
 
-/// Environment injection without crossing MainActor isolation on `EnvironmentKey`.
-private struct AppEnvironmentKey: @preconcurrency EnvironmentKey {
+/// Environment injection. `AppEnvironment` is `@MainActor`, hence implicitly
+/// `Sendable`, so the static default needs no isolation workaround.
+private struct AppEnvironmentKey: EnvironmentKey {
     static let defaultValue: AppEnvironment? = nil
 }
 

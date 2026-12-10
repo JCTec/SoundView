@@ -3,7 +3,10 @@ import Foundation
 /// Orchestrates stem separation into a package’s `stems/` folder via
 /// `ModelCatalog` (single studio engine: Meta Demucs). Pipeline (progress, energy tags,
 /// FileStore writes) is real.
-final class StemSeparator: StemSeparating, @unchecked Sendable {
+///
+/// Checked `Sendable`: every stored property is an immutable `let` of a
+/// `Sendable` type, so one instance can serve concurrent separations.
+final class StemSeparator: StemSeparating, Sendable {
     private let fileStore: any FileStoreProtocol
     private let catalog: any ModelCataloging
     /// Test/preview override — when set, every run uses this backend regardless
@@ -36,7 +39,7 @@ final class StemSeparator: StemSeparating, @unchecked Sendable {
                 do {
                     guard let backend else {
                         throw StemSeparatorError.modelUnavailable(
-                            "The studio model isn’t ready in this build yet."
+                            String(localized: "The studio model isn’t ready in this build yet.")
                         )
                     }
                     try await self.runSeparation(

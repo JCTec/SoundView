@@ -7,7 +7,7 @@ import XCTest
 /// **Studio (Demucs `htdemucs_ft`):** runs only when the four Core ML models are
 /// bundled; otherwise `XCTSkip`s. The Python parity gate (`convert_htdemucs.py
 /// --validate`) proves numerical fidelity to Meta's forward pass; this test proves
-/// the Swift pipeline produces four real, non-silent stems on real audio.
+/// the Swift pipeline produces four non-silent stems from the synthetic clip.
 final class SeparationE2ETests: XCTestCase {
     func testDemucsProducesFourNonZeroStems() async throws {
         try XCTSkipUnless(
@@ -30,7 +30,7 @@ final class SeparationE2ETests: XCTestCase {
     // MARK: - Helpers
 
     private func trimmedFixture(seconds: Double) throws -> URL {
-        let full = try AudioFileIO.loadPCMCanonical(from: TestFixtures.idilioMP3URL)
+        let full = try AudioFileIO.loadPCMCanonical(from: TestFixtures.clipURL)
         let frames = min(full.frameCount, Int(full.sampleRate * seconds))
         let clip = AudioFileIO.PCMBuffer(
             sampleRate: full.sampleRate,
@@ -38,7 +38,7 @@ final class SeparationE2ETests: XCTestCase {
             interleaved: Array(full.interleaved[0..<(frames * full.channelCount)])
         )
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("idilio-clip-\(UUID().uuidString).wav")
+            .appendingPathComponent("e2e-clip-\(UUID().uuidString).wav")
         try AudioFileIO.writeWAV(pcm: clip, to: url)
         return url
     }

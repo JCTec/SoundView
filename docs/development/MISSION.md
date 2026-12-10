@@ -5,7 +5,7 @@ and network access. SoundView's **only** separation engine is Meta AI Research's
 **official Demucs** (`htdemucs_ft`), converted to Core ML and bundled for offline
 on-device inference at maximum open-source quality.
 
-Owner plan: `plan.md`. Owner decisions (2026-07-21):
+Owner plan: [`plan.md`](plan.md). Owner decisions (2026-07-21):
 
 | Decision | Choice |
 |----------|--------|
@@ -26,7 +26,7 @@ Owner plan: `plan.md`. Owner decisions (2026-07-21):
 
 - Two loops: mechanical (build/lint/test) vs judgment (docs/PDFs decide).
 - `xcodegen generate` after file add/delete; green build before next unit.
-- Append WORKLOG after every milestone.
+- Append to [`WORKLOG.md`](WORKLOG.md) after every milestone.
 - Don't touch playback (`StemMixer`, `PlaybackClock`, viewport).
 
 ## Hard guardrails

@@ -1,0 +1,30 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "comment": "Privacy - Microphone Usage Description",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SoundView needs the microphone to record audio for stem separation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SoundView necesita el micrófono para grabar audio y separarlo en pistas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SoundView a besoin du micro pour enregistrer de l’audio à séparer en pistes."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -5,6 +5,7 @@ import SwiftUI
 struct StemView: View {
     let song: SongPackage
     @Environment(\.appEnvironment) private var environment
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var player = StemPlayerModel()
     @State private var exportRequest: StemExportRequest?
 
@@ -50,7 +51,9 @@ struct StemView: View {
                     .overlay(alignment: .topTrailing) {
                         if player.showsReturnChip {
                             SVReturnToPlayheadChip {
-                                withAnimation(SVAnimation.spring) { player.returnToPlayhead() }
+                                withAnimation(SVAnimation.motion(SVAnimation.spring, reduceMotion: reduceMotion)) {
+                                    player.returnToPlayhead()
+                                }
                             }
                             .padding(SVSpacing.md)
                         }
@@ -101,7 +104,8 @@ struct StemView: View {
 
     private func header(playhead: TimeInterval) -> some View {
         HStack {
-            Text("\(song.stemCount ?? song.stems.count) stems · \(TimeFormatting.timecode(seconds: song.duration))")
+            Text("\(song.stemCount ?? song.stems.count) stems · \(TimeFormatting.timecode(seconds: song.duration))",
+                 comment: "Stem view header: stem count, then song length")
                 .svCaption()
             Spacer()
             SVTimecodeLabel(seconds: playhead, showMillis: true)

@@ -17,5 +17,5 @@
 - [ ] SwiftUI only; design-system components (`Color.sv.*` / `SV*`) — no ad-hoc styling
 - [ ] New pure logic lives in `Math/` with unit tests
 - [ ] No hardcoded model constants (read from the manifest)
-- [ ] Docs / WORKLOG updated if behavior or architecture changed
+- [ ] Docs / `docs/development/WORKLOG.md` updated if behavior or architecture changed
 - [ ] `project.yml` edited (not the generated `.xcodeproj`) for any file add/remove

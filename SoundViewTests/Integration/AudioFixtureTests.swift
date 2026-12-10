@@ -2,16 +2,17 @@ import AVFoundation
 import XCTest
 @testable import SoundView
 
-/// Smoke tests against real `Test.mp3` (open-only MP3 path from product spec).
-final class TestMP3FixtureTests: XCTestCase {
+/// Smoke tests against the synthetic AAC clip (`tools/make_test_fixture.py`):
+/// it decodes, has the shape the generator promises, and carries signal.
+final class AudioFixtureTests: XCTestCase {
     func testFixtureIsPresentAndReadable() throws {
-        let url = TestFixtures.testMP3URL
+        let url = TestFixtures.clipURL
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
-        XCTAssertEqual(url.pathExtension.lowercased(), "mp3")
+        XCTAssertEqual(url.pathExtension.lowercased(), TestFixtures.clipExtension)
     }
 
     func testFixtureLoadsWithAVAudioFile() throws {
-        let url = TestFixtures.testMP3URL
+        let url = TestFixtures.clipURL
         let file = try AVAudioFile(forReading: url)
         let format = file.processingFormat
 
@@ -21,15 +22,15 @@ final class TestMP3FixtureTests: XCTestCase {
         let duration = Double(file.length) / format.sampleRate
         XCTAssertEqual(
             duration,
-            TestFixtures.testMP3ExpectedDuration,
-            accuracy: 1.0,
-            "Duration should match ~5:09 music fixture"
+            TestFixtures.clipDuration,
+            accuracy: 0.1,
+            "Duration should match the generated 10 s clip"
         )
         XCTAssertGreaterThan(file.length, 0)
     }
 
     func testFixtureDurationUsefulForViewportMath() throws {
-        let url = TestFixtures.testMP3URL
+        let url = TestFixtures.clipURL
         let file = try AVAudioFile(forReading: url)
         let duration = Double(file.length) / file.processingFormat.sampleRate
 
@@ -37,15 +38,15 @@ final class TestMP3FixtureTests: XCTestCase {
         let range = ViewportMath.visibleRange(
             playhead: duration / 2,
             mediaDuration: duration,
-            visibleDuration: 20
+            visibleDuration: 4
         )
-        XCTAssertEqual(range.duration, 20, accuracy: 0.01)
+        XCTAssertEqual(range.duration, 4, accuracy: 0.01)
         XCTAssertGreaterThan(range.start, 0)
         XCTAssertLessThan(range.end, duration)
     }
 
     func testPeakDecimationFromDecodedSnippet() throws {
-        let url = TestFixtures.testMP3URL
+        let url = TestFixtures.clipURL
         let file = try AVAudioFile(forReading: url)
         let frameCount = min(AVAudioFrameCount(file.length), 44_100) // 1 second
         guard let buffer = AVAudioPCMBuffer(
@@ -62,8 +63,8 @@ final class TestMP3FixtureTests: XCTestCase {
         let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
         let peaks = PeakDecimation.minMaxPeaks(samples: samples, bucketCount: 100)
         XCTAssertEqual(peaks.count, 100)
-        // Music should not be pure digital silence across a whole second.
+        // The generator lays a noise floor under everything: never digital silence.
         let hasEnergy = peaks.contains { abs($0.min) > 0.001 || abs($0.max) > 0.001 }
-        XCTAssertTrue(hasEnergy, "Expected audible energy in first second of Test.mp3")
+        XCTAssertTrue(hasEnergy, "Expected audible energy in the first second of the clip")
     }
 }

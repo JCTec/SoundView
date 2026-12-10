@@ -15,8 +15,9 @@ Style inspired by **Paul Hudson / Hacking with Swift**: readable Swift, small ty
 │   └── Support/
 ├── SoundViewTests/            # Unit + integration
 ├── SoundViewUITests/          # Robots (1:1 views)
-├── Fixtures/                  # Shared test assets only
-│   └── Audio/Test.mp3
+├── Fixtures/                  # Test assets + optional DEBUG demo song
+│   ├── Audio/synthetic-clip.m4a
+│   └── DemoSong/
 ├── docs/
 │   ├── *.md
 │   └── design/                # Design PDFs

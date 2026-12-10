@@ -21,6 +21,10 @@ enum UITestIDs {
         static let exportShare = "stem.exportShare"
         static func exportOption(_ id: String) -> String { "stem.exportOption.\(id)" }
         static func laneExport(_ id: String) -> String { "stem.laneExport.\(id)" }
+        static func lane(_ id: String) -> String { "stem.lane.\(id)" }
+        static func laneWave(_ id: String) -> String { "stem.laneWave.\(id)" }
+        static let solo = "solo"
+        static let mute = "mute"
     }
 
     enum About {

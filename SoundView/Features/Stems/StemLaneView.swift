@@ -60,7 +60,7 @@ struct StemLaneView: View {
     private var inlineBody: some View {
         VStack(alignment: .leading, spacing: SVSpacing.xs) {
             HStack {
-                Text(lane.name)
+                Text(lane.displayName)
                     .font(SVTypography.headline)
                     .foregroundStyle(color)
                 if lane.isLowEnergy {
@@ -106,6 +106,8 @@ struct StemLaneView: View {
 
     // MARK: - Pieces
 
+    /// One VoiceOver element per waveform: what the stem is, whether you hear
+    /// it (solo / muted), and its level. See `waveformAccessibilityValue`.
     @ViewBuilder
     private var wave: some View {
         ZStack {
@@ -118,6 +120,10 @@ struct StemLaneView: View {
             }
         }
         .animation(SVAnimation.chrome, value: lane.waveform.isEmpty)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Waveform", comment: "VoiceOver label for a stem lane's waveform"))
+        .accessibilityValue(lane.waveformAccessibilityValue(anySolo: anySolo))
+        .accessibilityIdentifier(A11yID.Stem.laneWave(lane.id))
     }
 
     @ViewBuilder
@@ -141,11 +147,7 @@ struct StemLaneView: View {
     }
 
     private var accessibilitySummary: String {
-        var parts = [lane.name, "volume \(Int(lane.volume * 100)) percent"]
-        if lane.isMuted { parts.append("muted") }
-        if lane.isSoloed { parts.append("soloed") }
-        if lane.isLowEnergy { parts.append("low energy") }
-        return parts.joined(separator: ", ")
+        lane.waveformAccessibilityValue(anySolo: anySolo)
     }
 }
 

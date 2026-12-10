@@ -7,6 +7,7 @@ struct StemDeskView: View {
     let songID: String?
     @Binding var focusedStemID: String?
     @Environment(\.appEnvironment) private var environment
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: ViewModel
     @State private var stemMode: StemMode = .default
     @State private var exportRequest: StemExportRequest?
@@ -37,7 +38,7 @@ struct StemDeskView: View {
         .accessibilityIdentifier(A11yID.Stem.desk)
         .sheet(item: $exportRequest) { request in
             StemExportSheet(
-                title: viewModel.song?.title ?? "Stems",
+                title: viewModel.song?.title ?? String(localized: "Stems"),
                 stems: request.stems,
                 initialSelection: request.selection
             )
@@ -81,7 +82,9 @@ struct StemDeskView: View {
                 .overlay(alignment: .topTrailing) {
                     if player.showsReturnChip {
                         SVReturnToPlayheadChip {
-                            withAnimation(SVAnimation.spring) { player.returnToPlayhead() }
+                            withAnimation(SVAnimation.motion(SVAnimation.spring, reduceMotion: reduceMotion)) {
+                                player.returnToPlayhead()
+                            }
                         }
                         .padding(SVSpacing.md)
                     }
@@ -149,7 +152,8 @@ struct StemDeskView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(song.title)
                     .svHeadline()
-                Text("\(song.stemCount ?? 0) stems · \(TimeFormatting.timecode(seconds: song.duration))")
+                Text("\(song.stemCount ?? 0) stems · \(TimeFormatting.timecode(seconds: song.duration))",
+                     comment: "Desk header: stem count, then song length")
                     .svCaption()
             }
             Spacer()

@@ -45,7 +45,8 @@ make test          # green
 ```
 
 - Keep PRs focused; describe the change and how you verified it.
-- CI (build · lint · test) must pass. It runs on every push and PR.
+- CI must pass. It runs on every push and PR: lint, unit and UI tests on iOS, and a
+  build plus unit tests on macOS.
 - By contributing you agree your changes are licensed under the repo's
   [MIT License](LICENSE).
 

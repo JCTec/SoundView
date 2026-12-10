@@ -25,9 +25,12 @@ protocol ModelCataloging: Sendable {
 ///
 /// - **Studio**: bundled Demucs `htdemucs_ft` when its four Core ML models +
 ///   manifest ship.
-/// - **DEBUG only**: if the models are missing, falls back to the Idilio
-///   reference pack so UI/dev flows still run — never a product quality claim.
-final class ModelCatalog: ModelCataloging, @unchecked Sendable {
+/// - **DEBUG only**: if the models are missing, falls back to the demo song's
+///   reference stems so UI/dev flows still run — never a product quality claim.
+///
+/// Stateless (availability is re-read from the bundle each call), so it is a
+/// checked `Sendable` with nothing to protect.
+final class ModelCatalog: ModelCataloging, Sendable {
     func isAvailable(_ quality: SeparationQuality) -> Bool {
         switch quality {
         case .studio:
@@ -60,8 +63,8 @@ final class ModelCatalog: ModelCataloging, @unchecked Sendable {
                 return CoreMLDemucsBackend()
             }
             #if DEBUG
-            // Dev-only: Idilio reference stems so Separate still demos without the
-            // converted models. Never marketed as the studio engine.
+            // Dev-only: the demo song's reference stems, so Separate still demos
+            // without the converted models. Never marketed as the studio engine.
             return ReferenceDemucsBackend()
             #else
             return nil
@@ -69,3 +72,18 @@ final class ModelCatalog: ModelCataloging, @unchecked Sendable {
         }
     }
 }
+
+#if DEBUG
+extension ModelCatalog {
+    /// One line for the Library's DEBUG badge: which engine Separate will use.
+    static var debugStatusLine: String {
+        if CoreMLDemucsBackend.isModelBundled {
+            return "Demucs models installed"
+        }
+        if ReferenceStemBank.isPackAvailable {
+            return "No models; demo song uses reference stems"
+        }
+        return "Demucs models not installed (make models)"
+    }
+}
+#endif

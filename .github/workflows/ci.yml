@@ -11,14 +11,16 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Model weights aren't in git (GitHub Releases). Both platforms build and test
+# without them; the separation E2E test skips when they're absent.
+env:
+  SCHEME: SoundView
+
 jobs:
-  build-test:
-    name: Build · Lint · Test
+  ios:
+    name: iOS · Lint · Unit + UI tests
     runs-on: macos-15
-    env:
-      # Model weights aren't in git (GitHub Releases). The app builds and the
-      # unit suite runs without them; the separation E2E XCTSkips when absent.
-      SCHEME: SoundView
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
@@ -27,9 +29,9 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          # Match the toolchain the app is developed/shipped with (Xcode 26.x /
-          # Swift 6). An older Xcode SDK flags concurrency/exhaustiveness the modern
-          # SDK doesn't, so CI must track the real build toolchain, not lag it.
+          # Match the toolchain the app is developed with. An older SDK flags
+          # concurrency/exhaustiveness the modern SDK doesn't, so CI tracks the
+          # real build toolchain instead of lagging it.
           xcode-version: latest-stable
 
       - name: Show selected Xcode
@@ -57,15 +59,15 @@ jobs:
           echo "Using simulator $UDID"
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
-      - name: Build & test (unit + integration)
+      # Unit (Swift Testing + XCTest) and Robot-pattern UI tests in one run.
+      - name: Build & test (unit + UI)
         run: |
           set -o pipefail
           xcodebuild test \
             -project SoundView.xcodeproj \
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:SoundViewTests \
-            -resultBundlePath TestResults.xcresult \
+            -resultBundlePath TestResults-iOS.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
 
@@ -73,6 +75,48 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: test-results
-          path: TestResults.xcresult
+          name: test-results-ios
+          path: TestResults-iOS.xcresult
+          if-no-files-found: ignore
+
+  macos:
+    name: macOS · Build + Unit tests
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install XcodeGen + xcbeautify
+        run: brew install xcodegen xcbeautify
+
+      - name: Generate project
+        run: xcodegen generate
+
+      # The native Mac app (not Catalyst, not "Designed for iPad"), built and
+      # unit-tested on the runner itself.
+      - name: Build & test (unit)
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project SoundView.xcodeproj \
+            -scheme "$SCHEME" \
+            -destination 'platform=macOS' \
+            -only-testing:SoundViewTests \
+            -resultBundlePath TestResults-macOS.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-macos
+          path: TestResults-macOS.xcresult
           if-no-files-found: ignore

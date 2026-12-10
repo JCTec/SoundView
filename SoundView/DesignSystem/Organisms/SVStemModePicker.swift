@@ -10,10 +10,10 @@ struct SVStemModePicker: View {
             Text("How many stems?")
                 .svHeadline()
 
-            Text(
-                "4 or 6 stems give the cleanest separation. "
-                    + "More stems can isolate extra parts, but bleed and artifacts increase."
-            )
+            Text("""
+            4 or 6 stems give the cleanest separation. More stems can isolate extra parts, \
+            but bleed and artifacts increase.
+            """)
             .font(SVTypography.caption)
             .foregroundStyle(Color.sv.textSecondary)
             .fixedSize(horizontal: false, vertical: true)

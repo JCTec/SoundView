@@ -92,7 +92,7 @@ private final class Engine {
         let pcm = try AudioFileIO.loadPCMCanonical(from: originalURL)
         let totalFrames = pcm.frameCount
         guard totalFrames > 0 else {
-            throw StemSeparatorError.modelUnavailable("This file has no audio to separate.")
+            throw StemSeparatorError.modelUnavailable(String(localized: "This file has no audio to separate."))
         }
         let hop = segment * 3 / 4
         let chunkCount = max(1, (max(0, totalFrames - 1)) / hop + 1)

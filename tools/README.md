@@ -18,7 +18,7 @@ pip install "torch" "coremltools>=8.0" "demucs" "soundfile" "numpy"
 python convert_htdemucs.py --smoke                       # load the bag, print structure
 python convert_htdemucs.py --only vocals                 # de-risk a single model
 python convert_htdemucs.py 2>&1 | tee ../htdemucs_export.log   # export all four
-python convert_htdemucs.py --validate ../Fixtures/Audio/Idilio.mp3
+python convert_htdemucs.py --validate path/to/song.mp3   # any real music, 20 s or longer
 ```
 
 `--validate` prints, per stem, the decomposition SNR (our externalized-STFT boundary

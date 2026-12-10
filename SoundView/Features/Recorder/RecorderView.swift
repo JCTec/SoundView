@@ -31,9 +31,9 @@ struct RecorderView: View {
                         }
                 }
                 .accessibilityIdentifier(A11yID.Recorder.recordToggle)
-                .accessibilityLabel(viewModel.isRecording ? "Pause" : "Record")
+                .accessibilityLabel(viewModel.isRecording ? Text("Pause") : Text("Record"))
 
-                HStack(spacing: SVSpacing.md) {
+                SVAdaptiveStack(spacing: SVSpacing.md) {
                     SVCapsuleButton(
                         title: "Discard",
                         style: .secondary,

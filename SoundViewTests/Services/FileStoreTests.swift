@@ -34,17 +34,17 @@ final class FileStoreTests: XCTestCase {
     }
 
     func testImportListsAndReadsPackage() async throws {
-        let source = TestFixtures.testMP3URL
+        let source = TestFixtures.clipURL
         let package = try await store.importAudio(from: source, autoSeparate: .four)
 
         XCTAssertFalse(package.id.isEmpty)
-        XCTAssertEqual(package.formatLabel, "MP3")
+        XCTAssertEqual(package.formatLabel, "M4A")
         XCTAssertEqual(package.relativeDayLabel, "Today")
         XCTAssertNil(package.stemCount)
         XCTAssertEqual(
             package.duration,
-            TestFixtures.testMP3ExpectedDuration,
-            accuracy: 1.0
+            TestFixtures.clipDuration,
+            accuracy: 0.1
         )
 
         let listed = try await store.listSongs()
@@ -57,14 +57,14 @@ final class FileStoreTests: XCTestCase {
 
         let originalURL = try await store.originalAudioURL(id: package.id)
         XCTAssertTrue(FileManager.default.fileExists(atPath: originalURL.path))
-        XCTAssertEqual(originalURL.pathExtension.lowercased(), "mp3")
+        XCTAssertEqual(originalURL.pathExtension.lowercased(), "m4a")
         // Package-relative original name only — never the user's source path.
-        XCTAssertEqual(originalURL.lastPathComponent, "original.mp3")
+        XCTAssertEqual(originalURL.lastPathComponent, "original.m4a")
     }
 
     func testImportCreatesManifestAndMixOnDisk() async throws {
         let package = try await store.importAudio(
-            from: TestFixtures.testMP3URL,
+            from: TestFixtures.clipURL,
             autoSeparate: .six
         )
         let packageURL = try await store.packageDirectoryURL(id: package.id)
@@ -80,7 +80,7 @@ final class FileStoreTests: XCTestCase {
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(json["id"] as? String, package.id)
         XCTAssertEqual(json["intendedStemMode"] as? String, "6")
-        XCTAssertEqual(json["originalFileName"] as? String, "original.mp3")
+        XCTAssertEqual(json["originalFileName"] as? String, "original.m4a")
         // No absolute paths in the manifest.
         let encoded = String(data: data, encoding: .utf8) ?? ""
         XCTAssertFalse(encoded.contains("/Users/"))
@@ -89,7 +89,7 @@ final class FileStoreTests: XCTestCase {
 
     func testDeleteSongRemovesPackage() async throws {
         let package = try await store.importAudio(
-            from: TestFixtures.testMP3URL,
+            from: TestFixtures.clipURL,
             autoSeparate: .two
         )
         try await store.deleteSong(id: package.id)
@@ -101,7 +101,7 @@ final class FileStoreTests: XCTestCase {
 
     func testUpdateSeparationProgress() async throws {
         let package = try await store.importAudio(
-            from: TestFixtures.testMP3URL,
+            from: TestFixtures.clipURL,
             autoSeparate: .four
         )
         let running = try await store.updateSeparation(

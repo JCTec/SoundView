@@ -8,6 +8,9 @@ struct SVMuteSoloButtons: View {
     let onMute: () -> Void
     let onSolo: () -> Void
 
+    /// Hit target grows with the headline font; 44 pt at the default size.
+    @ScaledMetric(relativeTo: .headline) private var hitSize: CGFloat = SVSpacing.minHit
+
     var body: some View {
         HStack(spacing: SVSpacing.xs) {
             toggleButton(
@@ -33,20 +36,20 @@ struct SVMuteSoloButtons: View {
         title: String,
         isOn: Bool,
         onColor: Color,
-        label: String,
+        label: LocalizedStringResource,
         identifier: String,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(verbatim: title)
                 .font(SVTypography.headline.monospaced())
-                .frame(width: SVSpacing.minHit, height: SVSpacing.minHit)
+                .frame(width: hitSize, height: hitSize)
                 .foregroundStyle(isOn ? Color.sv.canvas : Color.sv.textPrimary)
                 .background(isOn ? onColor : Color.sv.surface, in: Circle())
                 .animation(SVAnimation.stateFlip, value: isOn)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(Text(label))
         .accessibilityAddTraits(isOn ? .isSelected : [])
         .accessibilityIdentifier(identifier)
     }

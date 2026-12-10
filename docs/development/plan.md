@@ -54,4 +54,4 @@ made the transformer convertible. Full account + parity table: `docs/COREML.md`.
 5. ✅ Build green, unit + E2E tests green (E2E runs a real separation), SwiftLint clean.
 6. ✅ Spleeter / BS-RoFormer removed; Meta/Demucs attribution in About + docs.
 
-See `MISSION.md` for the execution contract and `docs/RELEASE.md` for the checklist.
+See [`MISSION.md`](MISSION.md) for the execution contract and [`docs/RELEASE.md`](../RELEASE.md) for the checklist.

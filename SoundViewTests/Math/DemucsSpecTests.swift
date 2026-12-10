@@ -1,9 +1,10 @@
-import XCTest
+import Foundation
 @testable import SoundView
+import Testing
 
-final class DemucsSpecTests: XCTestCase {
-    func testRoundTripReconstructsSignal() throws {
-        let spec = try XCTUnwrap(DemucsSpec())
+struct DemucsSpecTests {
+    @Test func roundTripReconstructsSignal() throws {
+        let spec = try #require(DemucsSpec())
         // Band-limited content well inside the kept bins (Nyquist bin is dropped).
         let samples = (0..<spec.segmentSamples).map { index -> Float in
             let time = Double(index) / 44_100
@@ -11,7 +12,7 @@ final class DemucsSpecTests: XCTestCase {
         }
 
         let reconstructed = spec.inverse(spec.forward(samples))
-        XCTAssertEqual(reconstructed.count, samples.count)
+        #expect(reconstructed.count == samples.count)
 
         var signalEnergy: Double = 0
         var noiseEnergy: Double = 0
@@ -21,25 +22,25 @@ final class DemucsSpecTests: XCTestCase {
             noiseEnergy += error * error
         }
         let snr = 10 * log10(signalEnergy / max(noiseEnergy, 1e-12))
-        XCTAssertGreaterThan(snr, 35, "round-trip SNR \(snr) dB — transform must invert itself")
+        #expect(snr > 35, "round-trip SNR \(snr) dB — transform must invert itself")
     }
 
-    func testSilenceRoundTripsToSilence() throws {
-        let spec = try XCTUnwrap(DemucsSpec())
+    @Test func silenceRoundTripsToSilence() throws {
+        let spec = try #require(DemucsSpec())
         let silence = [Float](repeating: 0, count: spec.segmentSamples)
         let out = spec.inverse(spec.forward(silence))
-        XCTAssertTrue(out.allSatisfy { abs($0) < 1e-6 })
+        #expect(out.allSatisfy { abs($0) < 1e-6 })
     }
 
-    func testForwardShapeMatchesManifest() throws {
-        let spec = try XCTUnwrap(DemucsSpec())
+    @Test func forwardShapeMatchesManifest() throws {
+        let spec = try #require(DemucsSpec())
         let spectrum = spec.forward([Float](repeating: 0.1, count: spec.segmentSamples))
-        XCTAssertEqual(spectrum.real.count, 2_048 * 336)
-        XCTAssertEqual(spectrum.imag.count, 2_048 * 336)
+        #expect(spectrum.real.count == 2_048 * 336)
+        #expect(spectrum.imag.count == 2_048 * 336)
     }
 
-    func testReflectPaddingMirrorsEdges() {
+    @Test func reflectPaddingMirrorsEdges() {
         let padded = DemucsSpec.reflectPadded([1, 2, 3, 4, 5], by: 2)
-        XCTAssertEqual(padded, [3, 2, 1, 2, 3, 4, 5, 4, 3])
+        #expect(padded == [3, 2, 1, 2, 3, 4, 5, 4, 3])
     }
 }

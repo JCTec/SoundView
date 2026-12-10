@@ -1,8 +1,11 @@
 # Security Policy
 
-SoundView is a client-side app: all audio import, separation, mixing, and export
-run **on-device**. No audio, telemetry, or account data is uploaded, so the network
-attack surface is minimal by design.
+SoundView is a client-side app. Import, separation, mixing and export run **on
+device**, and the app sends nothing to any server of ours: no audio, telemetry or
+account data. When iCloud is on, the library is stored in the user's own iCloud
+Drive (synced by the system, not by SoundView); otherwise it stays on the device.
+The app has no networking code of its own, so its network attack surface is
+minimal by design.
 
 ## Reporting a vulnerability
 

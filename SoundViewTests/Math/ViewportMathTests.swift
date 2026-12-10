@@ -1,28 +1,29 @@
-import XCTest
+import Foundation
 @testable import SoundView
+import Testing
 
-final class ViewportMathTests: XCTestCase {
-    func testVisibleRangeCentersPlayhead() {
+struct ViewportMathTests {
+    @Test func visibleRangeCentersPlayhead() {
         let range = ViewportMath.visibleRange(
             playhead: 50,
             mediaDuration: 100,
             visibleDuration: 20
         )
-        XCTAssertEqual(range.start, 40, accuracy: 0.001)
-        XCTAssertEqual(range.end, 60, accuracy: 0.001)
+        #expect(abs(range.start - 40) <= 0.001)
+        #expect(abs(range.end - 60) <= 0.001)
     }
 
-    func testTimePixelRoundTrip() {
+    @Test func timePixelRoundTrip() {
         let visible = ViewportMath.Range(start: 10, end: 30)
         let width: CGFloat = 300
         let time: TimeInterval = 20
         let x = ViewportMath.timeToX(time: time, visible: visible, width: width)
         let back = ViewportMath.xToTime(x: x, visible: visible, width: width)
-        XCTAssertEqual(back, time, accuracy: 0.0001)
-        XCTAssertEqual(x, 150, accuracy: 0.001)
+        #expect(abs(back - time) <= 0.0001)
+        #expect(abs(x - 150) <= 0.001)
     }
 
-    func testZoomClamps() {
+    @Test func zoomClamps() {
         let next = ViewportMath.visibleDurationAfterZoom(
             currentVisibleDuration: 10,
             factor: 1_000,
@@ -30,10 +31,10 @@ final class ViewportMathTests: XCTestCase {
             maxDuration: 600
         )
         // 10 / 1000 = 0.01 → clamped up to minDuration
-        XCTAssertEqual(next, 0.05, accuracy: 0.0001)
+        #expect(abs(next - 0.05) <= 0.0001)
     }
 
-    func testPlayheadIsCenter() {
-        XCTAssertEqual(ViewportMath.playheadX(width: 400), 200)
+    @Test func playheadIsCenter() {
+        #expect(ViewportMath.playheadX(width: 400) == 200)
     }
 }

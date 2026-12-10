@@ -4,6 +4,8 @@ import SwiftUI
 struct SVReturnToPlayheadChip: View {
     let action: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: SVSpacing.xs) {
@@ -11,7 +13,9 @@ struct SVReturnToPlayheadChip: View {
                     .font(.caption.weight(.semibold))
                 Text("Playhead")
                     .font(SVTypography.caption.weight(.medium))
+                    .lineLimit(1)
             }
+            .fixedSize()
             .foregroundStyle(Color.sv.canvas)
             .padding(.horizontal, SVSpacing.md)
             .padding(.vertical, SVSpacing.sm)
@@ -20,7 +24,10 @@ struct SVReturnToPlayheadChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Return to playhead")
-        .transition(.scale(scale: 0.8).combined(with: .opacity))
+        .transition(SVAnimation.transition(
+            .scale(scale: 0.8).combined(with: .opacity),
+            reduceMotion: reduceMotion
+        ))
     }
 }
 

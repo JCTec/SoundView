@@ -14,13 +14,13 @@ enum RelativeDayLabel {
         let days = calendar.dateComponents([.day], from: startDate, to: startNow).day ?? 0
 
         if days == 0 {
-            return "Today"
+            return String(localized: "Today")
         }
         if days == 1 {
-            return "Yesterday"
+            return String(localized: "Yesterday")
         }
         if days > 1, days < 7 {
-            return "\(days) days ago"
+            return String(localized: "\(days) days ago")
         }
 
         let formatter = DateFormatter()

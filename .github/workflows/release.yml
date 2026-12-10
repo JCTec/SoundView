@@ -93,7 +93,7 @@ jobs:
             if [ "$SIGN_MODE" = "developer-id" ]; then
               echo "Signed with Developer ID and notarized. Download, open the DMG, drag to Applications."
             else
-              echo "> ⚠️ **Unsigned (ad-hoc) build** — not notarized. For testing only; Gatekeeper will block it on other Macs. Configure signing secrets for a distributable release (see HUMAN_CHECKLIST-GITHUB.md)."
+              echo "> ⚠️ **Unsigned (ad-hoc) build** — not notarized. For testing only; Gatekeeper will block it on other Macs. Configure signing secrets for a distributable release (see docs/development/HUMAN_CHECKLIST-GITHUB.md)."
             fi
             echo
             echo "**SHA-256** \`$SHA\`"

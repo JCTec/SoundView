@@ -6,6 +6,7 @@ struct SeparationView: View {
     let song: SongPackage
     @Binding var mode: StemMode
     @Environment(\.appEnvironment) private var environment
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ViewModel
 
@@ -64,14 +65,17 @@ struct SeparationView: View {
                     HStack {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(Color.sv.accent)
-                        Text(stem.name)
+                        Text(StemCatalog.localizedName(stem.name))
                             .svHeadline()
                         if stem.isLowEnergy {
                             Text("Low energy")
                                 .svCaption()
                         }
                     }
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .transition(SVAnimation.transition(
+                        .opacity.combined(with: .move(edge: .bottom)),
+                        reduceMotion: reduceMotion
+                    ))
                 }
             }
             .animation(SVAnimation.chrome, value: viewModel.foundStems.count)

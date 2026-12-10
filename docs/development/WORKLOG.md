@@ -1,6 +1,16 @@
-# WORKLOG — Path 3 Dual-Model Release
+# WORKLOG — Meta Demucs (`htdemucs_ft`) on-device engine
 
-The owner reads only this file to track the build. Gates appended in order.
+SoundView's separation engine is Meta's official Demucs (`htdemucs_ft`),
+converted to Core ML and run on device. This log records how it got there,
+gate by gate, in the order the work happened.
+
+The engine changed twice before settling. The early sections (Days 1–3, the
+post-release fixes, Path 4) were written while Spleeter and then BS-RoFormer were
+the engine; both are gone from the code. The pipeline those sections built (the
+backend protocol, overlap-add streaming, the streaming WAV writer, export, the
+memory fixes) is what Demucs runs on today. For the current engine, start at
+[Engine switch → Meta official Demucs](#engine-switch--meta-official-demucs-htdemucs_ft--2026-07-21).
+
 Format per entry: **Gate** · PASS/FAIL · evidence (command + output snippet) · time.
 
 ---
@@ -74,7 +84,7 @@ Package + manifest exist; compiler check passes. ✅
 ### Gate D1-B (parity) · **PASS** · worst 42.0 dB ≥ 40 dB gate
 
 ```
-$ python convert_spleeter.py --validate ../Fixtures/Audio/Idilio.mp3
+$ python convert_spleeter.py --validate <development track>.mp3
 [spleeter] vocals←'Identity_3': SNR 51.7 dB
 [spleeter] drums ←'Identity_1': SNR 51.0 dB
 [spleeter] bass  ←'Identity'  : SNR 48.9 dB
@@ -85,7 +95,7 @@ First run used a synthetic tonal probe → worst 14.6 dB, but "other" hit 52 dB:
 the tones routed almost entirely to *other*, starving the other 3 stems'
 references to ~0 so constant fp16 error dominated their SNR (a measurement
 artifact, not a conversion defect). Switched the probe to real audio (ffmpeg
-decode of Idilio, 30 s in) as the mission's `--validate` command intends — all
+decode of the development track, 30 s in) as the mission's `--validate` command intends — all
 four stems land at 42–52 dB, cleanly fp16-tolerance. Conversion is faithful.
 
 ### Build / bundle check (end-of-day cadence)
@@ -180,7 +190,7 @@ stem WAVs → honest per-chunk ETA. Output names resolved from the manifest, so 
 
 `Services/Separation/ModelCatalog.swift`: `SeparationEngine` value type (id,
 display name, tier, availability); `SeparationQuality` (Models/) is the UI-facing
-enum. Standard = Spleeter (always available; Idilio reference as dev fallback);
+enum. Standard = Spleeter (always available; the development track's reference stems as dev fallback);
 High quality = Demucs resolved from **Application Support/Models** (user import)
 first, then a dev-bundled model (reuses `CoreMLDemucsBackend`, now accepting an
 imported-model URL). `installHighQualityModel` compiles the package, **validates
@@ -222,7 +232,7 @@ the app build:
 **Gates pending the green build (owner supplies the Demucs model):**
 - **D2-A** (unit suite incl. SpleeterSpec tests green) — code + tests written &
   type-checked; runs once the build is green.
-- **D2-B** (simulator: Idilio via Spleeter, 4 audible stems) — needs the bundled
+- **D2-B** (simulator: the development track via Spleeter, 4 audible stems) — needs the bundled
   Spleeter `.mlmodelc` in the build (auto-included via the recursive `SoundView`
   source path; coremlc already accepted the package during the Day-1 build attempt)
   + a green build.
@@ -331,7 +341,7 @@ Test Case '…testSpleeterStemsSumToMixWithinOneDB' passed (12.96s)   ** TEST SU
 
 `SoundViewTests/Integration/SeparationE2ETests.swift`:
 - **Spleeter gate** (bundled): stems sum ≈ mix within **1 dB RMS**, no stem
-  all-zero, runtime logged. Does *not* compare to the Idilio Demucs reference
+  all-zero, runtime logged. Does *not* compare to the development track's Demucs reference
   stems (cross-model SNR meaningless), per the mission.
 - **Demucs gate**: per-stem SNR ≥ **25 dB** vs reference stems; `XCTSkip` with no
   model. Plus `SoundViewTests/Services/StemExporterTests.swift` (mix/zip/single/
@@ -374,7 +384,7 @@ Test Case '…testSpleeterStemsSumToMixWithinOneDB' passed (12.96s)   ** TEST SU
   new export/quality/about robots + IDs compile and are ready to drive.
 - **D3-C · DONE** — ⛔1 **✅** (Path 3 in code), ⛔2 **✅** (Spleeter E2E green,
   −0.01 dB — see below), 🔶3 **✅** (export). RELEASE.md/README updated to match.
-- **D2-A · PASS**, **D2-B · PASS** (Spleeter separates Idilio end-to-end, stems
+- **D2-A · PASS**, **D2-B · PASS** (Spleeter separates the development track end-to-end, stems
   sum to mix at −0.01 dB), **D3.2 harness · green**.
 
 The build is no longer red — every gate that doesn't need a Demucs model is
@@ -689,3 +699,39 @@ SeparationE2ETests.testDemucsProducesFourNonZeroStems — real separation,
 BUILD SUCCEEDED · SwiftLint clean (no new warnings)
 ```
 
+
+---
+
+## Cold-clone readability pass · 2026-12-09
+
+Branch `chore/cold-clone-readability`. Behavior and architecture changes only;
+the engine, storage design and license position are unchanged.
+
+- **Fixtures.** The MP3 fixtures are gone. Unit tests use a generated 10 s
+  stereo 44.1 kHz clip (`tools/make_test_fixture.py`). The DEBUG demo song is
+  any file in `Fixtures/DemoSong/`, embedded by a Debug-only build phase;
+  seeding is skipped without one. The release-models parity gate uses it too.
+- **Concurrency.** No `@unchecked Sendable` or `nonisolated(unsafe)` left in the
+  app. `FileLogSink` used its formatter outside its lock; it now uses a
+  `Sendable` `Date.ISO8601FormatStyle`.
+- **macOS.** The app builds and the unit suite runs natively on macOS (memory
+  report falls back on macOS, test targets support both platforms).
+- **Accessibility.** Reduce Motion is honored (`SVAnimation.motion` /
+  `.transition`, static `SVLoadingWave`). Each lane's waveform has a VoiceOver
+  value (name, mute/solo state, level). AX5 review of the catalog fixed
+  fixed-height buttons, clipped mute/solo, per-character wrapping and the
+  overlay bar hiding rows (`SVAdaptiveStack`, `@ScaledMetric`, `safeAreaInset`).
+- **Localization.** String Catalog with English, Spanish and French
+  (`tools/translations.py`). Components take `LocalizedStringResource`.
+- **Tests.** Math tests are on Swift Testing; UI tests stay on XCTest robots.
+  `PreviewFileStore` serves synthesized stems so UI tests see real waveforms.
+- **CI.** `ios` job (lint, unit, UI) and `macos` job (build, unit).
+
+Evidence (2026-12-09, Xcode 27.1, iOS 27.0 simulator):
+
+```
+make test-ui equivalent: ✔ Swift Testing 59 tests passed; XCTest unit 24 (1 skipped: no models);
+UI 7 (2 skipped by destination), 0 failures
+macOS: build + SoundViewTests green
+swiftlint lint: 0 errors, 4 pre-existing warnings
+```

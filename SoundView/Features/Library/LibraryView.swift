@@ -16,11 +16,11 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            listContent
-            bottomBar
-        }
-        .background(Color.sv.canvas)
+        listContent
+            // An inset, not an overlay: the list scrolls its last rows clear of
+            // the bar, however tall Dynamic Type makes it.
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            .background(Color.sv.canvas)
         .navigationTitle("Library")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
@@ -28,7 +28,7 @@ struct LibraryView: View {
         .accessibilityIdentifier(A11yID.Library.screen)
         .task {
             viewModel.updateStore(environment.fileStore)
-            // Ensure Idilio package exists before first load (DEBUG).
+            // DEBUG: import the demo song (if added) before the first load.
             await environment.seedDevelopmentLibraryIfNeeded()
             await environment.refreshStorageStatus()
             await viewModel.load()
@@ -86,7 +86,9 @@ struct LibraryView: View {
                     Section {
                         SVSyncStatusLine(status: viewModel.syncStatus)
                         #if DEBUG
-                        SVDebugBadge(label: "Idilio uses real Demucs stems")
+                        if LaunchArguments.showsDebugBadges {
+                            SVDebugBadge(label: ModelCatalog.debugStatusLine)
+                        }
                         #endif
                     }
                     ForEach(viewModel.songs) { song in
@@ -123,7 +125,7 @@ struct LibraryView: View {
             .frame(height: 24)
             .allowsHitTesting(false)
 
-            HStack(spacing: SVSpacing.md) {
+            SVAdaptiveStack(spacing: SVSpacing.md) {
                 SVCapsuleButton(
                     title: "Import",
                     systemImage: "square.and.arrow.down",
@@ -159,16 +161,19 @@ struct LibraryView: View {
     private struct SongRowView: View {
         let song: SongPackage
 
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
         var body: some View {
-            HStack(spacing: SVSpacing.md) {
+            // One column at accessibility sizes, so long titles wrap by word.
+            SVAdaptiveStack(spacing: SVSpacing.md, columnAlignment: .leading) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(song.title)
                         .svHeadline()
                     Text(song.relativeDayLabel)
                         .svCaption()
                 }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 4) {
+                Spacer(minLength: 0)
+                VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
                     SVTimecodeLabel(seconds: song.duration)
                     if let count = song.stemCount {
                         SVStemBadge(count: count)

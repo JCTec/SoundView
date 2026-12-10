@@ -25,5 +25,5 @@ body:
     attributes:
       label: Fit
       options:
-        - label: This keeps processing on-device (no cloud / account).
+        - label: This keeps separation, mixing and export on device, with nothing sent to a server and no account.
         - label: I'm willing to help implement it.

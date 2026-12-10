@@ -1,11 +1,11 @@
-import XCTest
 @testable import SoundView
+import Testing
 
-final class OverlapAddStreamerTests: XCTestCase {
+struct OverlapAddStreamerTests {
     /// The streaming overlap-add must reconstruct exactly what the batch
     /// `OverlapAdd` (accumulate whole song → normalize) produces — same math, just
     /// flushed incrementally. If this holds, separation quality can't regress.
-    func testMatchesBatchOverlapAdd() {
+    @Test func matchesBatchOverlapAdd() {
         let segment = 16
         let hop = segment * 3 / 4          // 25% overlap, as the backends use
         let channels = 2
@@ -52,10 +52,10 @@ final class OverlapAddStreamerTests: XCTestCase {
         }
 
         for channel in 0..<channels {
-            XCTAssertEqual(streamed[channel].count, totalFrames)
+            #expect(streamed[channel].count == totalFrames)
             for index in 0..<totalFrames {
-                XCTAssertEqual(
-                    streamed[channel][index], reference[channel][index], accuracy: 1e-6,
+                #expect(
+                    abs(streamed[channel][index] - reference[channel][index]) <= 1e-6,
                     "channel \(channel) sample \(index)"
                 )
             }

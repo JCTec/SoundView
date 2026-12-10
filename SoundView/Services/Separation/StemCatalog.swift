@@ -36,7 +36,7 @@ enum StemCatalog {
 
     /// Map a 6-stem pack down to the requested mode (sum companions into Other / Accompaniment).
     static func reduceSixStemKeys(for mode: StemMode) -> [String] {
-        // Keys match bundled `Idilio-stems/*.wav` basenames without extension.
+        // Keys match the reference stem WAV basenames (`ReferenceStemBank.sixKeys`).
         switch mode {
         case .two:
             return ["vocals", "accompaniment"] // accompaniment built by summing non-vocals
@@ -57,6 +57,22 @@ enum StemCatalog {
         case "other": return "Other"
         case "accompaniment": return "Accompaniment"
         default: return key.capitalized
+        }
+    }
+
+    /// Display name in the user's language. Packages store the canonical English
+    /// name (it also names the stem's file), so translate only when showing it.
+    static func localizedName(_ name: String) -> String {
+        switch name {
+        case "Vocals": String(localized: "Vocals", comment: "Stem name")
+        case "Drums": String(localized: "Drums", comment: "Stem name")
+        case "Bass": String(localized: "Bass", comment: "Stem name")
+        case "Guitar": String(localized: "Guitar", comment: "Stem name")
+        case "Piano": String(localized: "Piano", comment: "Stem name")
+        case "Keys": String(localized: "Keys", comment: "Stem name")
+        case "Other": String(localized: "Other", comment: "Stem name")
+        case "Accompaniment": String(localized: "Accompaniment", comment: "Stem name")
+        default: name
         }
     }
 }
