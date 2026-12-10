@@ -19,6 +19,8 @@ struct StemLaneView: View {
     /// Long-press "Export this stem". Optional so previews/desk can omit it.
     var onExport: (() -> Void)?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private var color: Color { LaneColorMath.color(forStemIndex: lane.index) }
 
     private var isBackgrounded: Bool { anySolo && !lane.isSoloed }
@@ -37,7 +39,7 @@ struct StemLaneView: View {
             }
         }
         .opacity(laneAlpha)
-        .animation(SVAnimation.stateFlip, value: laneAlpha)
+        .animation(SVAnimation.motion(SVAnimation.stateFlip, reduceMotion: reduceMotion), value: laneAlpha)
         .contextMenu { laneMenu }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilitySummary)
@@ -113,13 +115,13 @@ struct StemLaneView: View {
         ZStack {
             if lane.waveform.isEmpty {
                 SVLoadingWave(color: color)
-                    .transition(.opacity)
+                    .transition(SVAnimation.transition(.opacity, reduceMotion: reduceMotion))
             } else {
                 loadedCanvas
-                    .transition(.opacity)
+                    .transition(SVAnimation.transition(.opacity, reduceMotion: reduceMotion))
             }
         }
-        .animation(SVAnimation.chrome, value: lane.waveform.isEmpty)
+        .animation(SVAnimation.motion(SVAnimation.chrome, reduceMotion: reduceMotion), value: lane.waveform.isEmpty)
         .accessibilityElement()
         .accessibilityLabel(Text("Waveform", comment: "VoiceOver label for a stem lane's waveform"))
         .accessibilityValue(lane.waveformAccessibilityValue(anySolo: anySolo))

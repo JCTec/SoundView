@@ -2,10 +2,11 @@ import SwiftUI
 
 /// Motion tokens — durations and springs. Features never hardcode animation values.
 ///
-/// Reduce Motion: anything that moves, scales or slides goes through
+/// Reduce Motion: every animation and transition goes through
 /// `motion(_:reduceMotion:)` or `transition(_:reduceMotion:)`, which turn movement
-/// into an instant change or a plain cross-fade. Opacity and color changes
-/// (`stateFlip`) aren't motion and stay as they are.
+/// into an instant change or a plain cross-fade. State flips (mute dim, solo fill)
+/// go through the helper too, so Reduce Motion means one rule with no exceptions.
+/// SwiftLint's `sv_raw_animation` / `sv_raw_transition` rules enforce this.
 enum SVAnimation {
     /// Quick state flips: mute dim, solo tint, selection.
     static let stateFlip = Animation.easeOut(duration: 0.18)

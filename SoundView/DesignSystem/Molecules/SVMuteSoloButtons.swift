@@ -10,6 +10,7 @@ struct SVMuteSoloButtons: View {
 
     /// Hit target grows with the headline font; 44 pt at the default size.
     @ScaledMetric(relativeTo: .headline) private var hitSize: CGFloat = SVSpacing.minHit
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: SVSpacing.xs) {
@@ -46,7 +47,7 @@ struct SVMuteSoloButtons: View {
                 .frame(width: hitSize, height: hitSize)
                 .foregroundStyle(isOn ? Color.sv.canvas : Color.sv.textPrimary)
                 .background(isOn ? onColor : Color.sv.surface, in: Circle())
-                .animation(SVAnimation.stateFlip, value: isOn)
+                .animation(SVAnimation.motion(SVAnimation.stateFlip, reduceMotion: reduceMotion), value: isOn)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))

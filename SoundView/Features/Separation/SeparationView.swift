@@ -78,7 +78,10 @@ struct SeparationView: View {
                     ))
                 }
             }
-            .animation(SVAnimation.chrome, value: viewModel.foundStems.count)
+            .animation(
+                SVAnimation.motion(SVAnimation.chrome, reduceMotion: reduceMotion),
+                value: viewModel.foundStems.count
+            )
             .frame(maxWidth: 320, alignment: .leading)
 
             ProgressView(value: viewModel.progress)

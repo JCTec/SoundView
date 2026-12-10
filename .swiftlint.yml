@@ -41,3 +41,18 @@ excluded:
   - .derivedData
   - DerivedData
   - tools
+custom_rules:
+  # Reduce Motion: every animation goes through SVAnimation.motion(_:reduceMotion:).
+  # The leading-whitespace anchor skips TimelineView(.animation(paused:)).
+  sv_raw_animation:
+    name: "Animation bypasses Reduce Motion"
+    regex: '^\s*\.animation\((?!\s*$)(?!SVAnimation\.motion)'
+    excluded: "SVAnimation\\.swift$"
+    message: "Wrap the animation in SVAnimation.motion(_:reduceMotion:)."
+    severity: error
+  sv_raw_transition:
+    name: "Transition bypasses Reduce Motion"
+    regex: '^\s*\.transition\((?!SVAnimation\.transition)'
+    excluded: "SVAnimation\\.swift$"
+    message: "Wrap the transition in SVAnimation.transition(_:reduceMotion:)."
+    severity: error
