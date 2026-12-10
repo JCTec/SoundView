@@ -699,3 +699,39 @@ SeparationE2ETests.testDemucsProducesFourNonZeroStems — real separation,
 BUILD SUCCEEDED · SwiftLint clean (no new warnings)
 ```
 
+
+---
+
+## Cold-clone readability pass · 2026-12-09
+
+Branch `chore/cold-clone-readability`. Behavior and architecture changes only;
+the engine, storage design and license position are unchanged.
+
+- **Fixtures.** The MP3 fixtures are gone. Unit tests use a generated 10 s
+  stereo 44.1 kHz clip (`tools/make_test_fixture.py`). The DEBUG demo song is
+  any file in `Fixtures/DemoSong/`, embedded by a Debug-only build phase;
+  seeding is skipped without one. The release-models parity gate uses it too.
+- **Concurrency.** No `@unchecked Sendable` or `nonisolated(unsafe)` left in the
+  app. `FileLogSink` used its formatter outside its lock; it now uses a
+  `Sendable` `Date.ISO8601FormatStyle`.
+- **macOS.** The app builds and the unit suite runs natively on macOS (memory
+  report falls back on macOS, test targets support both platforms).
+- **Accessibility.** Reduce Motion is honored (`SVAnimation.motion` /
+  `.transition`, static `SVLoadingWave`). Each lane's waveform has a VoiceOver
+  value (name, mute/solo state, level). AX5 review of the catalog fixed
+  fixed-height buttons, clipped mute/solo, per-character wrapping and the
+  overlay bar hiding rows (`SVAdaptiveStack`, `@ScaledMetric`, `safeAreaInset`).
+- **Localization.** String Catalog with English, Spanish and French
+  (`tools/translations.py`). Components take `LocalizedStringResource`.
+- **Tests.** Math tests are on Swift Testing; UI tests stay on XCTest robots.
+  `PreviewFileStore` serves synthesized stems so UI tests see real waveforms.
+- **CI.** `ios` job (lint, unit, UI) and `macos` job (build, unit).
+
+Evidence (2026-12-09, Xcode 27.1, iOS 27.0 simulator):
+
+```
+make test-ui equivalent: ✔ Swift Testing 59 tests passed; XCTest unit 24 (1 skipped: no models);
+UI 7 (2 skipped by destination), 0 failures
+macOS: build + SoundViewTests green
+swiftlint lint: 0 errors, 4 pre-existing warnings
+```
