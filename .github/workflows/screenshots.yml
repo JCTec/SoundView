@@ -49,21 +49,21 @@ jobs:
         run: bundle exec fastlane screenshots
 
       - name: Upload marketing assets (App Store image sizes)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: marketing-assets
           path: AppStoreAssets
           retention-days: 30
 
       - name: Upload Instagram posts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: instagram-posts
           path: InstagramAssets
           retention-days: 30
 
       - name: Upload README artwork
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: readme-artwork
           path: docs/assets
@@ -73,7 +73,7 @@ jobs:
       # output is the most useful debugging artifact there is.
       - name: Upload raw captures
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: raw-captures
           path: fastlane/screenshots
